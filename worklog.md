@@ -343,3 +343,44 @@ Stage Summary:
 - System verified: no demo code, no mock data, no hydration errors
 - Database intact with all 13 tables
 - Comprehensive system documentation updated with 14 sections
+
+---
+Task ID: 6 (Session 4 - Cleanup & FTS5)
+Agent: Main Coordinator
+Task: Clean up duplicate provider routing, fix cross-origin warning, add FTS5 search
+
+Work Log:
+- Fixed provider routing conflict:
+  - Removed dead code: /api/providers/[id]/[action]/route.ts (dynamic route where activate was unreachable due to static route precedence)
+  - Created dedicated /api/providers/[id]/test/route.ts mirroring activate route pattern
+  - Both test and activate now use getIdentityHeader() for consistent X-Powered-By headers
+  - Test route: validates provider exists, calls providerGateway.testProvider(id), returns health data
+  - Activate route: updated to use getIdentityHeader() instead of hardcoded string
+- Fixed cross-origin warning in next.config.ts:
+  - Added experimental.allowedDevOrigins: ['*.space.z.ai'] to suppress preview iframe warning
+- Created FTS5 full-text search service (src/services/searchService.ts):
+  - ensureFtsTables(): Creates agent_memories_fts and individual_memories_fts virtual tables (FTS5)
+  - rebuildFtsIndexes(): Rebuilds both FTS indexes from source tables with content sync
+  - indexAgentMemory() / indexIndividualMemory(): Incremental single-entry indexing
+  - removeMemoryFromIndex(): Cleanup on memory deletion
+  - searchAgentMemories(query, agentId?, limit?): FTS5 MATCH with bm25 ranking, optional agent filtering
+  - searchIndividualMemories(query, limit?): FTS5 MATCH with bm25 ranking
+  - searchMemories(options): Unified search with type filter (agent/individual/all), auto-rebuild on cold start
+  - sanitizeFtsQuery(): Prevents FTS5 syntax injection by escaping special characters
+  - Pure Prisma $queryRawUnsafe — zero external dependencies
+- Created search API routes:
+  - GET /api/search?q=text&type=agent|individual|all&agentId=xxx&limit=10 — Full-text search endpoint
+  - POST /api/search/rebuild — Rebuild FTS5 indexes endpoint
+  - Proper validation, error handling, structured logging
+- Ran ESLint: Zero errors
+
+Stage Summary:
+- Provider routing cleaned up: no dead code, no route conflicts
+- Cross-origin warning resolved for preview iframe (top-level config, not experimental)
+- FTS5 full-text search service rewritten to use standalone tables (more reliable than content-sync)
+  - Fixed rebuild failure caused by incorrect content-sync FTS5 syntax
+  - searchMemories() auto-rebuilds on cold start when no results found
+  - Verified: POST /api/search/rebuild returns success, GET /api/search?q=test returns empty results (no data yet)
+- 3 new files, 2 modified files
+- Zero lint errors, zero demo/mock code
+- Dev server verified: no config warnings, all routes compiling correctly

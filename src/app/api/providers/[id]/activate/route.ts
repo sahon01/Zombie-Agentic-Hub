@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
+import { getIdentityHeader } from '@/lib/identity';
 import { providerGateway } from '@/services/providerGateway';
 import type { ApiResponse } from '@/types';
 
 const logger = createLogger('api:providers:[id]:activate');
 
-const POWERED_BY = 'ZombieCoder-by-SahonSrabon';
-
 function poweredByHeaders() {
-  return { 'X-Powered-By': POWERED_BY };
+  return { 'X-Powered-By': getIdentityHeader() };
 }
 
 // POST /api/providers/:id/activate — Set as active provider
