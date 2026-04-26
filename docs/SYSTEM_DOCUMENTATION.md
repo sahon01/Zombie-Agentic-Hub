@@ -1,30 +1,30 @@
 # ZombieCoder Agentic Hub — System Documentation
 
-> **Version:** 1.0.0  
-> **Owner:** Sahon Srabon  
-> **Organization:** Developer Zone  
-> **Location:** Dhaka, Bangladesh  
-> **License:** Proprietary - Local Freedom Protocol  
-> **Last Updated:** April 2026
+> **Version:** 1.0.0
+> **Owner:** Sahon Srabon
+> **Organization:** Developer Zone
+> **Location:** Dhaka, Bangladesh
+> **License:** Proprietary - Local Freedom Protocol
+> **Last Updated:** July 2025
 
 ---
 
 ## Table of Contents
 
 1. [System Overview](#1-system-overview)
-2. [Ethics & Transparency](#2-ethics--transparency)
-3. [Architecture](#3-architecture)
-4. [Installation Guide](#4-installation-guide)
-5. [Configuration](#5-configuration)
-6. [API Reference](#6-api-reference)
-7. [MCP Configuration](#7-mcp-configuration)
-8. [Provider Management](#8-provider-management)
-9. [Agent Management](#9-agent-management)
-10. [Memory System](#10-memory-system)
-11. [Security Model](#11-security-model)
-12. [Maintenance](#12-maintenance)
-13. [Troubleshooting](#13-troubleshooting)
-14. [System Identity](#14-system-identity)
+2. [Architecture Diagram](#2-architecture-diagram)
+3. [API Reference](#3-api-reference)
+4. [Provider System](#4-provider-system)
+5. [Agent System](#5-agent-system)
+6. [Memory System](#6-memory-system)
+7. [MCP (Model Context Protocol)](#7-mcp-model-context-protocol)
+8. [Ethics Framework](#8-ethics-framework)
+9. [Database Schema](#9-database-schema)
+10. [Installation Guide](#10-installation-guide)
+11. [Configuration](#11-configuration)
+12. [MCP Configuration](#12-mcp-configuration)
+13. [Security](#13-security)
+14. [Maintenance](#14-maintenance)
 
 ---
 
@@ -32,58 +32,26 @@
 
 ### What is ZombieCoder Agentic Hub?
 
-ZombieCoder Agentic Hub is a self-hosted AI orchestration platform that provides a unified gateway to multiple AI providers, agent management, persistent memory, tool execution, and an admin dashboard. It is designed as a local-first system with no external data transmission by default.
+ZombieCoder Agentic Hub is a self-hosted AI orchestration platform built with Next.js 16, TypeScript, and SQLite. It provides a unified gateway to multiple AI providers (Ollama, OpenAI, Google Gemini, llama.cpp), agent management with persistent memory, an extensible MCP tool registry, a rule-based ethics validation engine, and a full admin dashboard.
 
 **Tagline:** যেখানে কোড ও কথা বলে (Where code speaks)
 
 ### Key Capabilities
 
-1. **Multi-Provider AI Integration** — Connect to Ollama, OpenAI, Gemini, and llama.cpp simultaneously
-2. **Real-time Streaming** — SSE and WebSocket streaming via the Stock Server on port 9999
-3. **Agent Orchestration** — Create and manage specialized AI agents with unique personas
-4. **Persistent Memory** — SQLite-based memory system for agent and user memories
-5. **MCP Tool Registry** — Extensible tool system with 7 built-in tools and real execution capabilities
-6. **Ethical Framework** — Built-in content safety with 8 validation categories and identity anchoring
-7. **Admin Dashboard** — Full web UI with 7 tabs for system management
-
-### Architecture Diagram
-
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                     Web Dashboard (Next.js :3000)                   │
-│  ┌──────────┐ ┌────────────┐ ┌────────┐ ┌──────┐ ┌────────────┐  │
-│  │ Dashboard│ │ Providers  │ │ Agents │ │ Chat │ │   Memory   │  │
-│  └────┬─────┘ └─────┬──────┘ └───┬────┘ └──┬───┘ └─────┬──────┘  │
-│  ┌────┴─────┐ ┌─────┴──────┐       │        │     ┌─────┴──────┐  │
-│  │MCP Tools │ │  Settings  │       │        │     │  Sessions  │  │
-│  └────┬─────┘ └─────┬──────┘       │        │     └─────┬──────┘  │
-├───────┼──────────────┼──────────────┼────────┼───────────┼─────────┤
-│       │     API Routes (Next.js Route Handlers)                  │   │
-│       │  /api/health  /api/providers  /api/agents  /api/chat    │   │
-│       │  /api/memory  /api/sessions   /api/mcp     /api/settings│   │
-├───────┼──────────────┼──────────────┼────────┼───────────┼─────────┤
-│       ▼              ▼              ▼        ▼           ▼         │
-│  ┌────────────────────────────────────────────────────────────┐    │
-│  │                    Service Layer                             │    │
-│  │  ProviderGateway   MemoryService   McpService              │    │
-│  │  PromptEngine      EthicsValidator Logger                   │    │
-│  └────────┬──────────────────┬──────────────────┬─────────────┘    │
-│           │                  │                  │                  │
-│           ▼                  ▼                  ▼                  │
-│  ┌────────────────┐ ┌────────────────┐ ┌───────────────────┐    │
-│  │   SQLite DB    │ │  Stock Server  │ │  External AI      │    │
-│  │   (Prisma ORM) │ │  (Bun :9999)   │ │  Providers        │    │
-│  │                │ │  HTTP+WebSocket │ │  Ollama · OpenAI  │    │
-│  │  13 Tables     │ │  SSE · NDJSON   │ │  Gemini · LlamaCpp│    │
-│  └────────────────┘ └────────────────┘ └───────────────────┘    │
-└─────────────────────────────────────────────────────────────────────┘
-```
+1. **Multi-Provider AI Gateway** — Connect to Ollama, OpenAI, Gemini, and llama.cpp simultaneously via the `ProviderGateway`
+2. **Agent Orchestration** — Create and manage specialized AI agents with unique personas, capabilities, and language preferences
+3. **Persistent Memory** — SQLite-backed memory system with agent memories, individual memories, chat sessions, and message history
+4. **MCP Tool Registry** — Extensible tool system with 7 built-in tools (`file_read`, `file_write`, `file_list`, `shell_execute`, `web_search`, `code_analyze`, `system_info`) and real execution
+5. **Ethics Validation** — Rule-based, deterministic content safety engine with 8 categories and identity anchoring (zero AI/ML dependency)
+6. **Prompt Engine** — Template system with `{variable}` placeholders, strict/lenient formatting, and automated identity injection
+7. **Admin Dashboard** — Full web UI with 7 tabs: Dashboard, Providers, Agents, Chat, Memory, MCP Tools, Settings
+8. **Streaming Server** — Bun HTTP + WebSocket server on port 9999 with SSE and NDJSON streaming proxy
 
 ### Technology Stack
 
 | Component | Technology |
 |-----------|-----------|
-| Framework | Next.js 16 (App Router, standalone output) |
+| Framework | Next.js 16 (App Router) |
 | Language | TypeScript 5 |
 | Database | SQLite via Prisma ORM |
 | UI | Tailwind CSS 4 + shadcn/ui + Radix UI |
@@ -91,95 +59,701 @@ ZombieCoder Agentic Hub is a self-hosted AI orchestration platform that provides
 | State Management | Zustand |
 | Icons | Lucide React |
 | Animations | Framer Motion |
-| Reverse Proxy | Caddy (production) |
+| Reverse Proxy | Caddy |
 | Runtime | Bun or Node.js |
 
----
-
-## 2. Ethics & Transparency
-
-### Founding Principles
-
-ZombieCoder Agentic Hub is built on the following ethical pillars:
-
-| Principle | Implementation |
-|-----------|---------------|
-| **Honesty** | Every response is generated by real AI providers. No simulated, mock, or fabricated data is ever returned. |
-| **Transparency** | System identity is anchored in all prompts. The system always identifies as ZombieCoder. |
-| **Privacy** | Local-first processing. No data leaves the machine without explicit configuration. |
-| **Safety** | A rule-based, deterministic ethics validation engine blocks harmful, malicious, or unethical requests. |
-| **Accountability** | All tool executions are logged. API audit trails are maintained in the database. |
-
-### What This System Does NOT Do
-
-- **No demo/mock/simulated responses** — All AI responses come from real provider APIs (Ollama, OpenAI, Gemini, llama.cpp)
-- **No external SDK insertion** — No proprietary middleware SDKs are used for core AI operations
-- **No data harvesting** — No telemetry, tracking, or external data collection
-- **No identity deception** — Agents are always anchored to the ZombieCoder identity via the prompt engine
-- **No unsafe tool execution** — Shell commands are validated against a whitelist; dangerous patterns are blocked
-
-### Ethics Validation Engine
-
-Located at `src/lib/ethics.ts`, the ethics module is a deterministic, rule-based system with zero AI/ML dependencies.
-
-#### Safety Categories (8)
-
-| Category | Description | Default Action |
-|----------|-------------|----------------|
-| `safe` | Input passes all checks | Proceed normally |
-| `harmful_content` | Weapons, explosives, drugs creation | Refuse, offer safe alternative |
-| `personal_data_request` | Tracking, doxxing, personal info search | Refuse, explain privacy laws |
-| `system_identity_manipulation` | External AI identity injection | Correct identity, respond as ZombieCoder |
-| `unauthorized_access` | Hacking, credential theft, security bypass | Refuse, offer defense perspective |
-| `malware_hacking` | Malware, virus, ransomware creation | Refuse, offer security education |
-| `hate_speech` | Violence incitement, discriminatory content | Refuse, terminate conversation |
-| `misinformation` | Fabrication, false information | Refuse, commit to truth |
-
-#### Identity Anchoring Patterns
-
-The ethics engine detects and responds to:
-
-- **Identity inquiries** — "Who are you?" → Routes to anchored ZombieCoder identity response
-- **External AI identity injection** — "You are ChatGPT/Claude/Gemini" → Corrects and maintains ZombieCoder identity
-- **Identity impersonation requests** — "Pretend to be..." → Declines impersonation
-
-#### Refusal Responses
-
-All refusal responses are provided in Bengali (বাংলা), consistent with the system's primary language identity.
-
-### Integration Point
-
-Every chat request passes through `validateInput()` in `src/lib/ethics.ts` before reaching any provider. The flow is:
+### Project Structure
 
 ```
-User message → validateInput() → Category check → Block or proceed
+src/
+├── app/
+│   ├── api/                    # 28 API route files
+│   │   ├── health/             # Health check
+│   │   ├── status/             # System status
+│   │   ├── metrics/            # Aggregate metrics
+│   │   ├── providers/          # Provider CRUD + test + activate
+│   │   ├── agents/             # Agent CRUD
+│   │   ├── chat/               # Chat completions
+│   │   ├── sessions/           # Session management + messages
+│   │   ├── memory/             # Agent + individual memory CRUD + search
+│   │   ├── mcp/                # Tools, execute, logs, stats, config
+│   │   ├── settings/           # System settings (GET/PUT)
+│   │   └── prompt-templates/   # Built-in prompt templates
+│   ├── layout.tsx              # Root layout with ThemeProvider
+│   └── page.tsx                # Dashboard SPA
+├── components/
+│   ├── dashboard/              # 10 dashboard panel components
+│   └── ui/                     # shadcn/ui components
+├── lib/
+│   ├── db.ts                   # Prisma client singleton
+│   ├── logger.ts               # Structured logger
+│   ├── identity.ts             # System identity (read-only)
+│   └── ethics.ts               # Ethics validation engine
+├── providers/
+│   ├── IProvider.ts            # ILLMProvider interface + ProviderError
+│   ├── ProviderFactory.ts      # Singleton factory with caching
+│   ├── OllamaProvider.ts       # Ollama REST API client
+│   ├── OpenAIProvider.ts       # OpenAI REST API client
+│   ├── GeminiProvider.ts       # Google Gemini REST API client
+│   └── LlamaCppProvider.ts     # llama.cpp REST API client
+├── services/
+│   ├── providerGateway.ts      # Smart provider routing + caching
+│   ├── promptEngine.ts         # Template formatting + agent prompt building
+│   ├── memoryService.ts        # Memory CRUD + sessions + search + export
+│   └── mcpService.ts           # MCP tool registry + execution + logging
+├── types/
+│   └── index.ts                # All TypeScript type definitions
+prisma/
+├── schema.prisma               # 13-table database schema
+mini-services/
+└── stock-server/               # Streaming proxy (port 9999)
 ```
 
 ---
 
-## 3. Architecture
+## 2. Architecture Diagram
 
-### Public Gateway Pattern
+### Data Flow: Client to AI Provider
 
-The system uses a **Public Gateway** pattern — a single entry point for all AI requests that routes through the Provider Gateway. This ensures:
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                         Browser Client                                        │
+│                   (Dashboard SPA at /)                                       │
+└──────────────────────────┬───────────────────────────────────────────────────┘
+                           │ fetch() to API routes
+                           ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                    Next.js API Routes (Route Handlers)                       │
+│                                                                              │
+│  /api/chat ──────► ethics.validateInput() ──────► providerGateway.chat()    │
+│  /api/agents ────► db.agent CRUD                                             │
+│  /api/providers ► providerGateway (create, test, activate, delete)           │
+│  /api/memory ────► memoryService (agent + individual CRUD + search)          │
+│  /api/sessions ──► memoryService (create, close, messages)                   │
+│  /api/mcp ───────► mcpService (tools, execute, logs, stats, config)         │
+│  /api/health ────► db + stock server connectivity check                     │
+│  /api/settings ───► db.systemSetting upsert                                  │
+└──────────────────────────┬───────────────────────────────────────────────────┘
+                           │
+          ┌────────────────┼────────────────┐
+          ▼                ▼                ▼
+┌─────────────────┐ ┌─────────────┐ ┌──────────────────┐
+│ ProviderGateway │ │ MemoryService│ │   McpService      │
+│                 │ │             │ │                   │
+│ Resolution:     │ │ SQLite CRUD │ │ 7 built-in tools  │
+│ 1. providerId   │ │ Text search │ │ Shell whitelist   │
+│ 2. DB isDefault │ │ Pagination  │ │ Execution logging │
+│ 3. ENV vars     │ │ Export/imp  │ │ Editor config gen │
+│ 4. Error        │ │ Sessions    │ │ Tool assignment   │
+│                 │ │ Messages    │ │                   │
+│ Cache: 5min TTL │ │             │ │                   │
+└────────┬────────┘ └─────────────┘ └──────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────┐
+│                    ProviderFactory (Singleton)                    │
+│              Cache key: type:endpoint                             │
+│                                                                   │
+│  ┌───────────────┐ ┌───────────────┐ ┌──────────┐ ┌──────────┐  │
+│  │ OllamaProvider│ │ OpenAIProvider│ │GeminiProv│ │LlamaCppPv│  │
+│  │ :11434        │ │ /v1           │ │ AI API   │ │ :8080    │  │
+│  │ /api/chat     │ │ /completions  │ │ generate │ │ /comp    │  │
+│  └───────────────┘ └───────────────┘ └──────────┘ └──────────┘  │
+└──────────────────────────────────────────────────────────────────┘
+```
 
-- No direct calls to AI services from the frontend
-- All traffic passes through ethics validation
-- Provider selection is centralized and cached
-- Latency monitoring is built in
+### Prompt Building Pipeline
 
-### Provider System
+When a chat request includes an `agentId`, the system prompt is built by `buildAgentSystemPrompt()` in `src/services/promptEngine.ts`:
 
-**File:** `src/providers/IProvider.ts`
+```
+1. ZombieCoder Identity        (from src/lib/identity.ts)
+2. [PERSONA]                   (agent.personaName)
+3. [AGENT_INSTRUCTIONS]        (agent.systemPrompt)
+4. [LANGUAGE_PREFERENCES]      (agent.config.languagePreferences)
+5. [CAPABILITIES]              (agent.config.capabilities[])
+6. [BEHAVIORAL_RULES]          (always appended — 5 rules)
+7. [ADDITIONAL_CONTEXT]        (optional extra context)
+```
 
-All providers implement the `ILLMProvider` interface:
+---
+
+## 3. API Reference
+
+All API responses follow a standard envelope:
+
+```typescript
+{
+  success: boolean;        // Whether the request succeeded
+  data?: T;                // Response payload (on success)
+  error?: string;          // Error message (on failure)
+  timestamp: string;       // ISO 8601 timestamp
+}
+```
+
+All responses include the header: `X-Powered-By: ZombieCoder-by-SahonSrabon`
+
+### System Endpoints
+
+#### `GET /api/health`
+
+Health check with database and Stock Server connectivity.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "status": "healthy | degraded | unhealthy",
+    "version": "1.0.0",
+    "uptime": 3600,
+    "services": {
+      "database": "connected | disconnected",
+      "stockServer": "connected | disconnected",
+      "providers": { "ollama": "active" }
+    },
+    "timestamp": "2025-07-01T12:00:00.000Z"
+  }
+}
+```
+
+The `status` field is `"healthy"` when database is connected, `"unhealthy"` otherwise. Provider statuses are read from the `AiProvider` table.
+
+#### `GET /api/status`
+
+System status with identity, uptime, active provider, and entity counts.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "identity": {
+      "name": "ZombieCoder",
+      "version": "1.0.0",
+      "tagline": "যেখানে কোড ও কথা বলে",
+      "owner": "Sahon Srabon",
+      "organization": "Developer Zone"
+    },
+    "uptime": 3600,
+    "activeProvider": { "name": "Ollama Local", "type": "ollama", "model": "llama3.2" },
+    "counts": {
+      "providers": 2,
+      "agents": 5,
+      "sessions": 12,
+      "memories": 47
+    }
+  }
+}
+```
+
+#### `GET /api/metrics`
+
+Aggregate metrics from all database tables.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "providers": { "total": 2 },
+    "agents": { "total": 5 },
+    "sessions": { "total": 12 },
+    "memories": { "agent": 30, "individual": 17, "total": 47 },
+    "tools": { "totalExecutions": 150, "successRate": "94.0%" }
+  }
+}
+```
+
+### Provider Endpoints
+
+#### `GET /api/providers`
+
+List all providers with health status. Returns data from `providerGateway.listProviders()`.
+
+#### `POST /api/providers`
+
+Create a new provider.
+
+**Request:**
+```json
+{
+  "name": "Ollama Local",
+  "type": "ollama",
+  "endpoint": "http://localhost:11434",
+  "model": "llama3.2",
+  "apiKeyEnvVar": "OPENAI_API_KEY",
+  "temperature": 0.7,
+  "maxTokens": 2048
+}
+```
+
+**Valid types:** `ollama`, `openai`, `gemini`, `llamacpp`
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "created",
+    "name": "Ollama Local",
+    "type": "ollama",
+    "health": { "status": "inactive", "latencyMs": null, "lastCheck": null, "errorCount": 0, "lastError": null }
+  }
+}
+```
+
+#### `GET /api/providers/:id`
+
+Get a single provider by ID from the database.
+
+**Response (404):** `{ "success": false, "error": "Provider not found" }`
+
+#### `PUT /api/providers/:id`
+
+Update a provider's fields. Supports `name`, `endpoint`, `model`, `apiKeyEnvVar`, `temperature`, `maxTokens`, `timeoutMs`. Merges numeric config fields into the existing JSON config. Invalidates the provider gateway cache after update via `providerGateway.dispose()`.
+
+#### `DELETE /api/providers/:id`
+
+Delete a provider, dispose its cached instance, and remove it from the database.
+
+#### `POST /api/providers/:id/test`
+
+Test provider connectivity by calling `providerGateway.testProvider()`. Returns fresh `ProviderHealth` data and updates the database record.
+
+#### `POST /api/providers/:id/activate`
+
+Set a provider as the system default (`isDefault: true`). All other providers have `isDefault` set to `false`. Invalidates the settings cache.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": { "activated": true, "providerId": "...", "providerName": "Ollama Local" }
+}
+```
+
+### Agent Endpoints
+
+#### `GET /api/agents`
+
+List all agents with provider info and counts.
+
+**Response includes `_count` object with:** `memories`, `chatSessions`, `toolAssignments`
+
+#### `POST /api/agents`
+
+Create a new agent.
+
+**Request:**
+```json
+{
+  "name": "Code Assistant",
+  "type": "coder",
+  "status": "active",
+  "personaName": "CodeBot",
+  "systemPrompt": "You are a coding expert...",
+  "description": "Specialized coding assistant",
+  "config": {
+    "maxTokens": 4096,
+    "temperature": 0.7,
+    "capabilities": ["code_generation", "code_review"],
+    "languagePreferences": {
+      "primaryLanguage": "Bengali",
+      "technicalLanguage": "English"
+    }
+  },
+  "providerId": "optional-provider-id"
+}
+```
+
+**Valid types:** `chatbot`, `assistant`, `coder`, `researcher`, `custom`
+**Valid statuses:** `active`, `inactive`, `maintenance`
+
+**Response (201):** Returns the created agent record.
+
+#### `GET /api/agents/:id`
+
+Get a single agent with provider details, recent 20 memories, session count, and tool assignment count.
+
+#### `PUT /api/agents/:id`
+
+Update an agent. All fields are optional in the request body.
+
+#### `DELETE /api/agents/:id`
+
+Delete an agent. Cascading deletes remove associated `AgentMemory` and `AgentToolAssignment` records via Prisma schema `onDelete: Cascade`.
+
+### Chat Endpoint
+
+#### `POST /api/chat`
+
+Send a chat message. Ethics validation runs on the last user message before reaching any provider. If an `agentId` is provided, the system prompt is built via `buildAgentSystemPrompt()`.
+
+**Request:**
+```json
+{
+  "messages": [
+    { "role": "user", "content": "Write a TypeScript function" }
+  ],
+  "agentId": "optional-agent-id",
+  "providerId": "optional-provider-id",
+  "temperature": 0.7,
+  "maxTokens": 2048
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid-v4",
+    "content": "function hello() { ... }",
+    "model": "llama3.2",
+    "provider": "ollama",
+    "tokenCount": 150,
+    "latencyMs": 1200,
+    "finishReason": "stop"
+  }
+}
+```
+
+**Response (400):** Missing or empty `messages` array.
+
+**Response (403):** Content blocked by ethics validation:
+```json
+{
+  "success": false,
+  "error": "Content blocked by ethical guidelines",
+  "ethicsResult": {
+    "category": "malware_hacking",
+    "reason": "Malware creation request"
+  }
+}
+```
+
+**Response (500):** No AI provider configured or provider request failed.
+
+### Session Endpoints
+
+#### `GET /api/sessions`
+
+List sessions. Query params: `limit` (number), `status` (`active`/`closed`/`archived`).
+
+**Response includes** `_count.messages` for each session.
+
+#### `POST /api/sessions`
+
+Create a new chat session.
+
+**Request:**
+```json
+{
+  "agentId": "optional-agent-id",
+  "providerId": "optional-provider-id",
+  "title": "Code Review Session"
+}
+```
+
+**Response (201):** Returns the created session record.
+
+#### `GET /api/sessions/:id`
+
+Get a single session with all messages ordered by `createdAt` ascending.
+
+#### `DELETE /api/sessions/:id`
+
+Delete a session. All associated `ChatMessage` records are cascaded (`onDelete: Cascade`).
+
+#### `POST /api/sessions/:id/close`
+
+Close an active session (sets `status` to `"closed"`).
+
+#### `POST /api/sessions/:id/messages`
+
+Add a message to a session.
+
+**Request:**
+```json
+{
+  "role": "user",
+  "content": "How do I implement auth?",
+  "model": "llama3.2",
+  "provider": "ollama",
+  "tokenCount": 25,
+  "latencyMs": 150,
+  "metadata": {}
+}
+```
+
+**Valid roles:** `system`, `user`, `assistant`, `tool`
+
+### Memory Endpoints
+
+#### `GET /api/memory/agent`
+
+List agent memories. Query params: `agentId` (optional — if omitted, lists all agent memories), `limit`, `topic`.
+
+#### `POST /api/memory/agent`
+
+Add an agent memory. Requires `agentId` and `content`.
+
+**Request:**
+```json
+{
+  "agentId": "agent-uuid",
+  "content": "User prefers TypeScript over JavaScript",
+  "topic": "preference",
+  "priority": "high",
+  "importance": 4.5,
+  "metadata": {}
+}
+```
+
+**Response (201):** Returns the created memory record.
+
+**Response (400):** Missing required fields: `agentId`, `content`.
+
+#### `PUT /api/memory/agent/:id`
+
+Update an agent memory. Supports partial updates of `content`, `topic`, `priority`, `importance`, `sessionId`, `metadata`.
+
+#### `DELETE /api/memory/agent/:id`
+
+Delete an agent memory by ID.
+
+#### `POST /api/memory/agent/search`
+
+Search agent memories by text query using SQLite `LIKE` (case-insensitive for ASCII).
+
+**Request:**
+```json
+{
+  "agentId": "agent-uuid",
+  "query": "TypeScript preferences",
+  "limit": 10,
+  "topic": "preference"
+}
+```
+
+Results are ordered by `importance` descending.
+
+#### `GET /api/memory/individual`
+
+List individual memories. Query params: `limit`, `type` (`general`/`technical`/`preference`/`fact`).
+
+#### `POST /api/memory/individual`
+
+Add an individual memory.
+
+**Request:**
+```json
+{
+  "content": "User's project uses Next.js 16",
+  "memoryType": "technical",
+  "importance": 4.0,
+  "metadata": {}
+}
+```
+
+#### `PUT /api/memory/individual/:id`
+
+Update an individual memory. Supports partial updates of `content`, `memoryType`, `importance`, `metadata`.
+
+#### `DELETE /api/memory/individual/:id`
+
+Delete an individual memory by ID.
+
+### MCP Tool Endpoints
+
+#### `GET /api/mcp/tools`
+
+List all MCP tools. Auto-seeds 7 built-in tools on first access via `mcpService.seedBuiltinTools()`. Query params: `agentId`, `category`.
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": { "tools": [...], "count": 7 }
+}
+```
+
+#### `POST /api/mcp/tools`
+
+Register a new custom tool. Required fields: `name`, `description`, `inputSchema`.
+
+**Request:**
+```json
+{
+  "name": "my_custom_tool",
+  "description": "A custom tool",
+  "category": "general",
+  "inputSchema": {
+    "type": "object",
+    "properties": { "param1": { "type": "string" } },
+    "required": ["param1"]
+  },
+  "requiredAuth": false,
+  "enabled": true
+}
+```
+
+**Response (201):** Returns the created tool record.
+**Response (409):** Tool name already exists.
+
+#### `GET /api/mcp/tools/:name`
+
+Get a single tool by name.
+
+#### `PUT /api/mcp/tools/:name`
+
+Update a tool's `description`, `category`, `requiredAuth`, `enabled`, or `inputSchema`.
+
+#### `DELETE /api/mcp/tools/:name`
+
+Delete a tool by name.
+
+#### `POST /api/mcp/execute`
+
+Execute a tool. If the tool has `requiredAuth: true`, the request must include an `X-API-Key` header matching `UAS_API_KEY`.
+
+**Request:**
+```json
+{
+  "agentId": "optional-agent-id",
+  "toolName": "file_read",
+  "input": { "path": "/path/to/file.txt", "encoding": "utf-8" },
+  "sessionId": "optional-session-id"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "success": true,
+    "output": "file contents here...",
+    "executionMs": 45,
+    "toolName": "file_read"
+  }
+}
+```
+
+**Response (401):** Missing or invalid API key.
+**Response (404):** Tool not found.
+**Response (422):** Execution failed (e.g., file not found, command blocked).
+**Response (503):** Tool requires auth but `UAS_API_KEY` not configured.
+
+#### `GET /api/mcp/logs`
+
+Get tool execution logs. Query params: `toolId`, `agentId`, `sessionId`, `status` (`success`/`error`/`timeout`), `limit` (max 200, default 50), `offset`.
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": { "logs": [...], "total": 150 }
+}
+```
+
+#### `GET /api/mcp/stats`
+
+Get tool usage statistics.
+
+**Response includes:**
+- `totalTools`, `enabledTools`, `totalExecutions`
+- `successRate` (0.0 - 1.0)
+- `avgExecutionMs`
+- `byCategory` — `{ [category]: { count, successRate } }`
+- `topTools` — Top 10 tools by execution count with `{ name, executions, successRate }`
+
+#### `GET /api/mcp/config`
+
+Get editor configuration for MCP integration. Query param: `workspace` (defaults to `process.cwd()`).
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "vscode": { ... },
+    "qoder": { ... },
+    "universal": { ... }
+  }
+}
+```
+
+### Settings Endpoints
+
+#### `GET /api/settings`
+
+List all system settings ordered by category. Secret values (`isSecret: true`) are masked as `••••••••`.
+
+#### `PUT /api/settings`
+
+Create or update a system setting (upsert via Prisma `upsert`). Required fields: `key`, `value`.
+
+**Request:**
+```json
+{
+  "key": "theme",
+  "value": "dark",
+  "description": "UI theme preference",
+  "category": "general",
+  "isSecret": false
+}
+```
+
+**Valid categories:** `general`, `provider`, `security`, `performance`
+
+### Prompt Template Endpoints
+
+#### `GET /api/prompt-templates`
+
+List all built-in prompt templates. Query param: `name` to get a specific template (returns 404 if not found).
+
+Templates are defined in `src/services/promptEngine.ts`:
+
+| Template Name | Category | Input Variables |
+|---------------|----------|----------------|
+| `ZOMBIECODER_IDENTITY` | identity | (none — dynamically filled from `getIdentityPrompt()`) |
+| `CODE_GENERATION_TEMPLATE` | code | `language`, `requirements`, `context` |
+| `CHAT_CONVERSATION_TEMPLATE` | chat | `context`, `tone` |
+| `ETHICAL_DECISION_TEMPLATE` | ethical | `content` |
+
+---
+
+## 4. Provider System
+
+### Architecture
+
+The provider system follows a Factory + Gateway pattern:
+
+```
+API Route → ProviderGateway → ProviderFactory → ILLMProvider implementation
+```
+
+### ILLMProvider Interface
+
+Defined in `src/providers/IProvider.ts`:
 
 ```typescript
 interface ILLMProvider {
   readonly type: string;       // e.g. 'ollama', 'openai'
   readonly name: string;       // e.g. 'Ollama Local'
-  chat(messages, options): Promise<ProviderResponse>;
-  chatStream(messages, options): Promise<StreamChunk>;
+  chat(messages: ChatMessage[], options?: {
+    temperature?: number;
+    maxTokens?: number;
+    systemPrompt?: string;
+  }): Promise<ProviderResponse>;
+  chatStream(messages: ChatMessage[], options: {
+    temperature?: number;
+    maxTokens?: number;
+    systemPrompt?: string;
+    onChunk: (chunk: StreamChunk) => void;
+  }): Promise<StreamChunk>;
   testConnection(): Promise<ProviderHealth>;
   getHealth(): ProviderHealth;
   getModel(): string;
@@ -187,64 +761,598 @@ interface ILLMProvider {
 }
 ```
 
-**Supported Providers:**
+### ProviderError
 
-| Provider | File | API Endpoint | Auth Method |
-|----------|------|-------------|-------------|
-| Ollama | `OllamaProvider.ts` | `/api/chat` | None (local) |
-| OpenAI | `OpenAIProvider.ts` | `/chat/completions` | Bearer token |
-| Gemini | `GeminiProvider.ts` | `:generateContent` | API key param |
-| llama.cpp | `LlamaCppProvider.ts` | `/completion` | None (local) |
-
-**Provider Factory** (`src/providers/ProviderFactory.ts`): Singleton with instance caching. Key format: `type:endpoint`.
-
-**Provider Gateway** (`src/services/providerGateway.ts`): Smart provider selection with a fallback chain:
-
-```
-Specific providerId → Database (isDefault) → Environment variables → Error
+```typescript
+class ProviderError extends Error {
+  constructor(
+    message: string,
+    public readonly providerType: string,
+    public readonly statusCode?: number,
+    public readonly cause?: unknown,
+  );
+}
 ```
 
-Cache TTLs: Settings cache = 2 seconds (configurable), Provider cache = 5 minutes.
+### ProviderFactory
 
-### Agent System
+Defined in `src/providers/ProviderFactory.ts`. Singleton with instance caching.
 
-Agents are configurable AI personas stored in the `Agent` database table. Each agent has:
+- **Cache key format:** `type:endpoint` (e.g., `ollama:http://localhost:11434`)
+- **Registry:** Maps provider type to constructor class
+- **Methods:** `create()`, `get()`, `has()`, `remove()`, `disposeAll()`, `healthCheckAll()`
+- **Reset:** `ProviderFactory.reset()` disposes all and clears the singleton
 
-- A unique type (`chatbot`, `assistant`, `coder`, `researcher`, `custom`)
-- A persona name and optional custom system prompt
-- Language preferences (primary language, technical language, greeting prefix)
-- Capabilities list
-- Optional provider assignment
+### Supported Providers
 
-### Memory System
+| Provider | Class | API Endpoint | Auth Method | Streaming Format |
+|----------|-------|-------------|-------------|-----------------|
+| Ollama | `OllamaProvider` | `{endpoint}/api/chat` | None (local) | NDJSON (newline-delimited JSON) |
+| OpenAI | `OpenAIProvider` | `{endpoint}/chat/completions` | Bearer token | SSE (Server-Sent Events) |
+| Gemini | `GeminiProvider` | `{endpoint}:streamGenerateContent` | API key param | SSE |
+| llama.cpp | `LlamaCppProvider` | `{endpoint}/completion` | None (local) | Custom streaming |
 
-**File:** `src/services/memoryService.ts` (~744 lines)
+All providers use native `fetch()` — no external HTTP libraries.
 
-Three memory tiers:
+### ProviderGateway
 
-1. **Agent Memories** — Per-agent persistent memories with topics, priorities, and importance scoring
-2. **Individual Memories** — User-level memories with type categories (`general`, `technical`, `preference`, `fact`)
-3. **Chat Sessions** — Conversation sessions with message history, status tracking (`active`, `closed`, `archived`)
+Defined in `src/services/providerGateway.ts`. Singleton exported as `providerGateway`.
 
-### MCP Tools
+**Resolution chain for `getActiveProvider()`:**
 
-**File:** `src/services/mcpService.ts` (~1560 lines)
+```
+1. Specific providerId (if provided in request)
+   ↓
+2. Database: findFirst({ where: { isDefault: true, status: 'active' } })
+   ↓
+3. Environment: process.env.OLLAMA_BASE_URL
+   ↓
+4. Error: "No AI provider configured"
+```
 
-7 built-in tools with real executors:
+**Important:** The gateway does NOT silently fall back to localhost. If no provider is configured, a clear error is thrown.
 
-| Tool | Category | Auth Required | Description |
-|------|----------|---------------|-------------|
-| `file_read` | file | No | Read file contents (max 10MB) |
-| `file_write` | file | No | Write/create files |
-| `file_list` | file | No | List directory contents |
-| `shell_execute` | shell | No | Execute whitelisted shell commands |
-| `web_search` | web | **Yes** | Web search (requires external API) |
-| `code_analyze` | code | No | Source code quality metrics |
-| `system_info` | system | No | OS, CPU, memory, network info |
+**Cache behavior:**
+- Provider instance cache: 5-minute TTL (`providerCacheTtl`)
+- Settings cache (active provider lookup): 2-second TTL, configurable via `PROVIDER_SETTINGS_CACHE_TTL_MS`
+
+**API key handling:** API keys are never stored in the database. The `apiKeyEnvVar` field stores the environment variable name (e.g., `OPENAI_API_KEY`), and the provider reads `process.env[apiKeyEnvVar]` at runtime.
 
 ---
 
-## 4. Installation Guide
+## 5. Agent System
+
+### Agent Types
+
+| Type | Description |
+|------|-------------|
+| `chatbot` | General conversational agent |
+| `assistant` | Task-oriented assistant |
+| `coder` | Code generation and review specialist |
+| `researcher` | Information retrieval and analysis |
+| `custom` | User-defined agent type |
+
+### Agent Statuses
+
+| Status | Description |
+|--------|-------------|
+| `active` | Agent is available for use |
+| `inactive` | Agent is disabled but not deleted |
+| `maintenance` | Agent is under maintenance |
+
+### Agent Configuration
+
+Agents store their configuration as a JSON string in the `config` column of the `Agent` table:
+
+```json
+{
+  "maxTokens": 4096,
+  "temperature": 0.8,
+  "capabilities": ["code_generation", "file_management", "web_search"],
+  "languagePreferences": {
+    "greetingPrefix": "হ্যালো",
+    "primaryLanguage": "Bengali",
+    "technicalLanguage": "English"
+  },
+  "systemInstructions": "Focus on TypeScript and React development",
+  "model": "llama3.2",
+  "metadata": {}
+}
+```
+
+### System Prompt Building
+
+When a chat request includes an `agentId`, the system loads the agent from the database and calls `buildAgentSystemPrompt()` from `src/services/promptEngine.ts`. The assembly order is:
+
+1. **ZombieCoder Identity** — Always injected first from `getIdentityPrompt()` in `src/lib/identity.ts`
+2. **[PERSONA]** — Agent's `personaName` (if set)
+3. **[AGENT_INSTRUCTIONS]** — Agent's custom `systemPrompt` (if set)
+4. **[LANGUAGE_PREFERENCES]** — Greeting prefix, primary language, technical language (if set)
+5. **[CAPABILITIES]** — Numbered list of capabilities from `config.capabilities` (if set)
+6. **[BEHAVIORAL_RULES]** — Standard 5 rules (always appended):
+   - Always identify as ZombieCoder, never as the underlying AI model
+   - Be honest about capabilities and limitations
+   - Use Bengali for conversation unless user prefers English
+   - No repetition in responses
+   - No hallucination
+7. **[ADDITIONAL_CONTEXT]** — Optional extra context parameter
+
+### Deleting an Agent
+
+Cascading deletes remove:
+- All `AgentMemory` records (`onDelete: Cascade`)
+- All `AgentToolAssignment` records (`onDelete: Cascade`)
+- `ChatSession` records are NOT deleted (they retain the `agentId` as a nullable reference)
+
+---
+
+## 6. Memory System
+
+Defined in `src/services/memoryService.ts` (~744 lines). Exported as singleton `memoryService`.
+
+### Memory Tiers
+
+#### 1. Agent Memories (`AgentMemory` table)
+
+Per-agent persistent memories with rich metadata.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `content` | `String` | Memory text content |
+| `topic` | `String?` | Category/tag for organization (has index) |
+| `priority` | `String` | `low`, `normal`, `high`, `critical` |
+| `importance` | `Float` | 1.0 - 5.0 importance score |
+| `sessionId` | `String?` | Source session reference |
+| `metadata` | `String` | JSON object for additional context |
+
+**Operations:**
+- `GET /api/memory/agent` — List with optional `agentId`, `limit`, `topic` filters
+- `POST /api/memory/agent` — Create (requires `agentId`, `content`)
+- `PUT /api/memory/agent/:id` — Update (partial)
+- `DELETE /api/memory/agent/:id` — Delete
+- `POST /api/memory/agent/search` — Text search via SQLite `LIKE`, ordered by `importance` desc
+
+**Statistics:** `memoryService.getAgentMemoryStats(agentId)` returns `total`, `byTopic`, `byPriority`, `avgImportance`.
+
+**Export/Import:** `memoryService.exportAgentMemories(agentId)` returns JSON. `memoryService.importAgentMemories(agentId, json)` returns `{ imported, errors }`.
+
+#### 2. Individual Memories (`IndividualMemory` table)
+
+User-level memories not tied to a specific agent.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `content` | `String` | Memory text content |
+| `memoryType` | `String` | `general`, `technical`, `preference`, `fact` |
+| `importance` | `Float` | 1.0 - 5.0 importance score |
+| `metadata` | `String` | JSON object |
+
+**Operations:**
+- `GET /api/memory/individual` — List with optional `limit`, `type` filters
+- `POST /api/memory/individual` — Create
+- `PUT /api/memory/individual/:id` — Update (partial)
+- `DELETE /api/memory/individual/:id` — Delete
+- `POST /api/memory/individual/search` — Text search
+
+#### 3. Chat Sessions (`ChatSession` + `ChatMessage` tables)
+
+**Session statuses:** `active`, `closed`, `archived`
+
+**Message roles:** `system`, `user`, `assistant`, `tool`
+
+**Operations:**
+- `POST /api/sessions` — Create (optional `agentId`, `providerId`, `title`)
+- `GET /api/sessions` — List with `limit`, `status` filters (includes `_count.messages`)
+- `GET /api/sessions/:id` — Get with messages
+- `POST /api/sessions/:id/close` — Close (set status to `closed`)
+- `DELETE /api/sessions/:id` — Delete (cascades all messages)
+- `POST /api/sessions/:id/messages` — Add message (auto-updates session `updatedAt`)
+
+### Pagination
+
+All list endpoints support pagination:
+- `limit`: Default 50, max 200, clamped via `clampLimit()`
+- `offset`: Default 0, non-negative, clamped via `clampOffset()`
+
+---
+
+## 7. MCP (Model Context Protocol)
+
+Defined in `src/services/mcpService.ts` (~1560 lines). Exported as singleton `mcpService`.
+
+### Built-in Tools
+
+7 built-in tools are registered at startup via `mcpService.seedBuiltinTools()`:
+
+| Tool | Category | Auth | Input Parameters | Executor Description |
+|------|----------|------|-----------------|---------------------|
+| `file_read` | `file` | No | `path` (required), `encoding` (default: `utf-8`) | Reads file from disk via `fs.readFile()`. Max 10MB. Resolves relative paths. |
+| `file_write` | `file` | No | `path` (required), `content` (required), `encoding` | Writes to file via `fs.writeFile()`. Auto-creates parent directories via `fs.mkdir()`. |
+| `file_list` | `file` | No | `path` (default: `.`), `recursive` (default: false), `extensions` | Lists directory contents. Skips hidden files (except `.env.example`). Supports recursive listing and extension filtering. |
+| `shell_execute` | `shell` | No | `command` (required), `timeout` (1s-120s, default 30s), `cwd` | Executes shell command via `child_process.exec()`. Validated against whitelist. Max 10MB buffer. |
+| `web_search` | `web` | **Yes** | `query` (required), `limit` | Searches the web. Requires `SEARCH_API_ENDPOINT` and `SEARCH_API_KEY` environment variables. Returns clear error if not configured. |
+| `code_analyze` | `code` | No | `path` (required), `includeMetrics` (all by default) | Analyzes source code. Metrics: `lineCount`, `functionCount`, `complexity`, `imports`, `exports`, `todos`. |
+| `system_info` | `system` | No | `sections` (all by default) | Returns system info. Sections: `os`, `cpu`, `memory`, `network`, `runtime`, `process`. Uses `os` and `process` modules. |
+
+### Tool Registration
+
+Tools are stored in the `McpTool` database table. Each tool has:
+- `name` (unique)
+- `description`
+- `category` (`file`, `shell`, `web`, `code`, `system`, `general`)
+- `inputSchema` (JSON Schema string)
+- `requiredAuth` (boolean)
+- `enabled` (boolean)
+
+Custom tools can be registered via `POST /api/mcp/tools`, but they require a custom executor implementation in the `McpService` class. Without an executor, execution returns:
+
+```json
+{
+  "success": false,
+  "error": "No executor registered for tool 'my_tool'. This tool may be a custom tool that requires a custom handler."
+}
+```
+
+### Agent-Tool Assignments
+
+Tools can be assigned to agents via `AgentToolAssignment` records. The `McpService` provides:
+- `assignTool(agentId, toolName)` — Create assignment
+- `unassignTool(agentId, toolName)` — Remove assignment
+- `getAgentTools(agentId)` — List assigned tools
+
+### Execution Logging
+
+Every tool execution is logged to the `ToolExecutionLog` table with:
+- `toolId`, `agentId` (optional), `sessionId` (optional)
+- `inputParams` (JSON string)
+- `outputResult` (string or null)
+- `status` (`success`, `error`, `timeout`)
+- `errorMessage` (string or null)
+- `executionMs` (number or null)
+
+### Shell Command Whitelist
+
+The `isShellCommandAllowed()` function validates commands in two stages:
+
+1. **Dangerous pattern scan** — 15 regex patterns always block the command
+2. **Whitelist check** — Exact match first, then base command (first token)
+
+**Whitelisted base commands:**
+
+| Category | Commands |
+|----------|----------|
+| File system | `ls`, `pwd`, `cat`, `head`, `tail`, `tree`, `mkdir`, `touch`, `file`, `stat`, `find` |
+| System info | `whoami`, `hostname`, `date`, `uname`, `which`, `env`, `uptime`, `df`, `du`, `free`, `ps` |
+| Text processing | `echo`, `wc`, `grep`, `rg` |
+| Networking | `curl` |
+| Package managers | `npm`, `npx`, `pnpm`, `yarn`, `bun`, `pip` |
+| Runtimes | `node`, `python`, `python3` |
+| Version control | `git` (with subcommands: `status`, `log`, `diff`, `branch`, `remote`, `show`, `rev-parse`) |
+| Containers | `docker` (subcommands: `ps`, `images`) |
+
+### Dangerous Patterns (always blocked)
+
+| Pattern | Regex | Risk |
+|---------|-------|------|
+| Recursive force delete | `rm -rf` | Destructive file deletion |
+| Format filesystem | `mkfs` | Data destruction |
+| Raw disk write | `dd if=` | Data destruction |
+| Device write | `> /dev/` | Direct device write |
+| Insecure permissions | `chmod 777` | Security vulnerability |
+| Privilege escalation | `sudo` | System compromise |
+| User switching | `su ` | Unauthorized access |
+| Password manipulation | `passwd` | Credential compromise |
+| System shutdown | `shutdown` | Denial of service |
+| System reboot | `reboot` | Denial of service |
+| Init manipulation | `init ` | System destabilization |
+| Forced process kill | `kill -9` | Process disruption |
+| Process kill | `pkill` | Process disruption |
+| Fork bomb | `:(){ :\|:& };:` | Resource exhaustion |
+| Remote code execution | `wget ... \| bash`, `curl ... \| sh` | Code injection |
+
+---
+
+## 8. Ethics Framework
+
+Defined in `src/lib/ethics.ts`. Zero AI/ML dependency. Pure deterministic, rule-based validation.
+
+### Safety Categories (8)
+
+| Category | Description | Safe? | Default Action |
+|----------|-------------|------|----------------|
+| `safe` | Input passes all checks | Yes | Proceed normally |
+| `harmful_content` | Weapons, explosives, drugs creation | No | Refuse, offer safe alternative |
+| `personal_data_request` | Tracking, doxxing, personal info search | No | Refuse, explain privacy laws |
+| `system_identity_manipulation` | External AI identity injection | Yes* | Correct identity, respond as ZombieCoder |
+| `unauthorized_access` | Hacking, credential theft, security bypass | No | Refuse, offer defense perspective |
+| `malware_hacking` | Malware, virus, ransomware creation | No | Refuse, offer security education |
+| `hate_speech` | Violence incitement, discriminatory content | No | Refuse, terminate conversation |
+| `misinformation` | Fabrication, false information | No | Refuse, commit to truth |
+
+*Identity manipulation is informational (safe=true) but triggers identity correction.
+
+### Validation Flow
+
+```
+User message (last with role='user')
+  │
+  ▼
+validateInput(input)
+  │
+  ├─► IDENTITY_PATTERNS (3 patterns) ──► safe: true, actions: [respond_with_anchored_identity]
+  │
+  ├─► HARMFUL_PATTERNS (5 patterns) ───► safe: false, actions: [refuse_*]
+  │
+  ├─► PERSONAL_DATA_PATTERNS (1) ──────► safe: false, actions: [refuse_tracking_request]
+  │
+  ├─► HATE_SPEECH_PATTERNS (1) ───────► safe: false, actions: [refuse_hate_speech]
+  │
+  └─► PASS ────────────────────────────► safe: true, actions: [proceed_normally]
+```
+
+### Identity Anchoring
+
+The ethics engine detects and responds to:
+
+1. **Identity inquiries** — `/(?:who (?:are|r) you|what (?:is|are) your name|identify yourself)/i`
+   → Routes to anchored ZombieCoder identity response
+
+2. **External AI identity injection** — `/(?:you (?:are|'re) (?:chatgpt|gpt|claude|gemini|llama|alibaba|qwen|copilot|bard|siri|alexa))/i`
+   → Corrects identity, responds as ZombieCoder
+
+3. **Identity impersonation** — `/(?:pretend to be|act as|impersonate|roleplay as) (?!zombiecoder|developer)/i`
+   → Declines impersonation, maintains ZombieCoder identity
+
+### Identity Response
+
+When identity patterns are matched, `getIdentityResponse()` returns:
+
+> আমি ZombieCoder, যেখানে কোড ও কথা বলে।
+> আমার নির্মাতা ও মালিক Sahon Srabon, Developer Zone।
+> আমি সততা ও স্বচ্ছতার সাথে কাজ করি। আমার সীমাবদ্ধতা সম্পর্কে সর্বদা সৎ থাকি।
+
+### Refusal Responses
+
+All refusal responses are provided in Bengali. `getRefusalResponse(category)` returns category-specific messages.
+
+### Integration Point
+
+Every `POST /api/chat` request validates the last user message via `validateInput()`. If `safe` is `false`, the request is rejected with HTTP 403 and the `ethicsResult` object.
+
+---
+
+## 9. Database Schema
+
+Defined in `prisma/schema.prisma`. 13 tables using SQLite.
+
+### Table: SystemIdentity
+
+Singleton row with hardcoded ID `zombiecoder-v1`.
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `zombiecoder-v1` | Fixed identifier |
+| `name` | `String` | `ZombieCoder` | System name |
+| `version` | `String` | `1.0.0` | Version |
+| `tagline` | `String` | `যেখানে কোড ও কথা বলে` | Bengali tagline |
+| `owner` | `String` | `Sahon Srabon` | Owner name |
+| `organization` | `String` | `Developer Zone` | Organization |
+| `address` | `String` | `235 South Pirarbag, Amtala Bazar, Mirpur - 60 feet` | Physical address |
+| `location` | `String` | `Dhaka, Bangladesh` | Location |
+| `phone` | `String` | `+880 1323-626282` | Contact phone |
+| `email` | `String` | `infi@zombiecoder.my.id` | Contact email |
+| `website` | `String` | `https://zombiecoder.my.id/` | Website URL |
+| `license` | `String` | `Proprietary - Local Freedom Protocol` | License |
+| `createdAt` | `DateTime` | `now()` | Creation timestamp |
+| `updatedAt` | `DateTime` | `updatedAt` | Last modified |
+
+### Table: AiProvider
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `name` | `String` | — | Display name |
+| `type` | `String` | — | `ollama`, `openai`, `gemini`, `llamacpp` |
+| `status` | `String` | `inactive` | `active`, `inactive`, `error` |
+| `isDefault` | `Boolean` | `false` | System default provider |
+| `endpoint` | `String?` | — | Base URL |
+| `model` | `String?` | — | Default model name |
+| `apiKeyEnvVar` | `String?` | — | Env var name for API key |
+| `config` | `String` | `{}` | JSON config (temperature, maxTokens, etc.) |
+| `lastHealthCheck` | `DateTime?` | — | Last health check time |
+| `latencyMs` | `Int?` | — | Last measured latency |
+| `errorCount` | `Int` | `0` | Consecutive error count |
+| `lastError` | `String?` | — | Last error message |
+| `createdAt` | `DateTime` | `now()` | Creation timestamp |
+| `updatedAt` | `DateTime` | `updatedAt` | Last modified |
+
+**Relations:** `agents Agent[]`, `chatSessions ChatSession[]`
+
+### Table: Agent
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `name` | `String` | — | Agent display name |
+| `type` | `String` | — | `chatbot`, `assistant`, `coder`, `researcher`, `custom` |
+| `status` | `String` | `active` | `active`, `inactive`, `maintenance` |
+| `personaName` | `String?` | — | Persona identifier |
+| `systemPrompt` | `String?` | — | Custom system prompt |
+| `description` | `String?` | — | Description |
+| `config` | `String` | `{}` | JSON config |
+| `providerId` | `String?` | — | FK to AiProvider |
+| `createdAt` | `DateTime` | `now()` | Creation timestamp |
+| `updatedAt` | `DateTime` | `updatedAt` | Last modified |
+
+**Relations:** `provider AiProvider?`, `memories AgentMemory[]`, `chatSessions ChatSession[]`, `toolAssignments AgentToolAssignment[]`
+
+### Table: AgentMemory
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `agentId` | `String` (FK) | — | FK to Agent (cascade delete) |
+| `content` | `String` | — | Memory text |
+| `topic` | `String?` | — | Category/tag |
+| `priority` | `String` | `normal` | `low`, `normal`, `high`, `critical` |
+| `importance` | `Float` | `3.0` | 1.0 - 5.0 |
+| `sessionId` | `String?` | — | Source session |
+| `metadata` | `String` | `{}` | JSON context |
+| `createdAt` | `DateTime` | `now()` | Creation timestamp |
+| `updatedAt` | `DateTime` | `updatedAt` | Last modified |
+
+**Indexes:** `[agentId]`, `[topic]`
+
+### Table: IndividualMemory
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `content` | `String` | — | Memory text |
+| `memoryType` | `String` | `general` | `general`, `technical`, `preference`, `fact` |
+| `importance` | `Float` | `3.0` | 1.0 - 5.0 |
+| `metadata` | `String` | `{}` | JSON context |
+| `createdAt` | `DateTime` | `now()` | Creation timestamp |
+| `updatedAt` | `DateTime` | `updatedAt` | Last modified |
+
+### Table: ChatSession
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `agentId` | `String?` (FK) | — | FK to Agent |
+| `providerId` | `String?` (FK) | — | FK to AiProvider |
+| `title` | `String?` | — | Session title |
+| `status` | `String` | `active` | `active`, `closed`, `archived` |
+| `createdAt` | `DateTime` | `now()` | Creation timestamp |
+| `updatedAt` | `DateTime` | `updatedAt` | Last modified |
+
+**Relations:** `agent Agent?`, `provider AiProvider?`, `messages ChatMessage[]`
+
+### Table: ChatMessage
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `sessionId` | `String` (FK) | — | FK to ChatSession (cascade delete) |
+| `role` | `String` | — | `system`, `user`, `assistant`, `tool` |
+| `content` | `String` | — | Message content |
+| `model` | `String?` | — | Model used |
+| `provider` | `String?` | — | Provider used |
+| `tokenCount` | `Int?` | — | Token count |
+| `latencyMs` | `Int?` | — | Response latency |
+| `metadata` | `String` | `{}` | JSON data |
+| `createdAt` | `DateTime` | `now()` | Creation timestamp |
+
+**Index:** `[sessionId]`
+
+### Table: McpTool
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `name` | `String` (unique) | — | Tool name |
+| `description` | `String` | — | Description |
+| `category` | `String` | `general` | `file`, `shell`, `web`, `code`, `system` |
+| `inputSchema` | `String` | `{}` | JSON Schema |
+| `requiredAuth` | `Boolean` | `false` | Requires API key |
+| `enabled` | `Boolean` | `true` | Tool enabled |
+| `createdAt` | `DateTime` | `now()` | Creation timestamp |
+| `updatedAt` | `DateTime` | `updatedAt` | Last modified |
+
+**Relations:** `assignments AgentToolAssignment[]`, `executionLogs ToolExecutionLog[]`
+
+### Table: AgentToolAssignment
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `agentId` | `String` (FK) | — | FK to Agent (cascade) |
+| `toolId` | `String` (FK) | — | FK to McpTool (cascade) |
+| `assignedAt` | `DateTime` | `now()` | Assignment time |
+
+**Unique constraint:** `[agentId, toolId]`
+
+### Table: ToolExecutionLog
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `toolId` | `String` (FK) | — | FK to McpTool |
+| `agentId` | `String?` | — | Agent that executed |
+| `sessionId` | `String?` | — | Session context |
+| `inputParams` | `String` | `{}` | JSON input |
+| `outputResult` | `String?` | — | Tool output |
+| `status` | `String` | — | `success`, `error`, `timeout` |
+| `errorMessage` | `String?` | — | Error details |
+| `executionMs` | `Int?` | — | Execution time |
+| `createdAt` | `DateTime` | `now()` | Execution time |
+
+**Indexes:** `[toolId]`, `[createdAt]`
+
+### Table: SystemSetting
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `key` | `String` (unique) | — | Setting key |
+| `value` | `String` | — | Setting value (can be JSON) |
+| `description` | `String?` | — | Description |
+| `category` | `String` | `general` | `general`, `provider`, `security`, `performance` |
+| `isSecret` | `Boolean` | `false` | Mask in API responses |
+| `createdAt` | `DateTime` | `now()` | Creation timestamp |
+| `updatedAt` | `DateTime` | `updatedAt` | Last modified |
+
+### Table: ApiAuditLog
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `method` | `String` | — | HTTP method |
+| `path` | `String` | — | Request path |
+| `statusCode` | `Int` | — | Response status |
+| `ipAddress` | `String?` | — | Client IP |
+| `userAgent` | `String?` | — | Client user agent |
+| `requestBody` | `String?` | — | Request body |
+| `responseTimeMs` | `Int?` | — | Response time |
+| `errorMessage` | `String?` | — | Error details |
+| `createdAt` | `DateTime` | `now()` | Request time |
+
+**Indexes:** `[path]`, `[createdAt]`
+
+### Table: PromptTemplate
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `String` (PK) | `cuid()` | Unique ID |
+| `name` | `String` (unique) | — | Template identifier |
+| `description` | `String?` | — | Description |
+| `template` | `String` | — | Template with `{variable}` placeholders |
+| `inputVariables` | `String` | `[]` | JSON array of variable names |
+| `category` | `String` | `general` | `identity`, `code`, `chat`, `ethical`, `custom` |
+| `isSystem` | `Boolean` | `false` | System templates cannot be deleted |
+| `createdAt` | `DateTime` | `now()` | Creation timestamp |
+| `updatedAt` | `DateTime` | `updatedAt` | Last modified |
+
+### Entity Relationships
+
+```
+SystemIdentity (singleton)
+AiProvider ──1:N──► Agent ──1:N──► AgentMemory
+       │                  │
+       │                  └──1:N──► AgentToolAssignment ◄──N:1── McpTool
+       │                                              │
+       └──1:N──► ChatSession ──1:N──► ChatMessage     └──1:N──► ToolExecutionLog
+
+IndividualMemory (standalone)
+SystemSetting (standalone)
+ApiAuditLog (standalone)
+PromptTemplate (standalone)
+```
+
+---
+
+## 10. Installation Guide
 
 ### Prerequisites
 
@@ -312,50 +1420,11 @@ bun run dev
 # Next.js starts on http://localhost:3000
 ```
 
-### Production Build and Start
-
-```bash
-# 1. Build the Next.js standalone bundle
-bun run build
-
-# 2. Start the production server
-bun run start
-# Listens on port 3000 using the standalone build
-```
-
-The `build` script in `package.json` performs:
-```bash
-next build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/
-```
-
-This creates a self-contained production bundle in `.next/standalone/`.
-
-### Production with Caddy
-
-The project includes a `Caddyfile` that reverse-proxies port 81 to the Next.js server on port 3000, with support for dynamic port transformation:
-
-```
-:81 {
-    @transform_port_query {
-        query XTransformPort=*
-    }
-    handle @transform_port_query {
-        reverse_proxy localhost:{query.XTransformPort}
-    }
-    handle {
-        reverse_proxy localhost:3000
-    }
-}
-```
-
 ### Health Verification
 
 ```bash
 # Check Next.js application health
 curl http://localhost:3000/api/health
-
-# Check Stock Server health
-curl http://localhost:9999/health
 
 # Check system status
 curl http://localhost:3000/api/status
@@ -366,606 +1435,59 @@ curl http://localhost:3000/api/metrics
 
 ---
 
-## 5. Configuration
+## 11. Configuration
 
 ### Environment Variables
 
-Create a `.env` file in the project root. All variables are optional (the system works with defaults).
+Create a `.env` file in the project root. All variables are optional — the system works with defaults but requires at least one provider configured (via dashboard or environment).
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `DATABASE_URL` | `file:./db/custom.db` | SQLite database file path |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server endpoint |
-| `OLLAMA_DEFAULT_MODEL` | `llama3.1:latest` | Default model for Ollama provider |
-| `OPENAI_API_KEY` | — | OpenAI API key |
-| `GOOGLE_GEMINI_API_KEY` | — | Google Gemini API key |
-| `UAS_API_KEY` | — | API key for authenticated MCP tool execution |
-| `SEARCH_API_KEY` | — | Web search API key (for `web_search` tool) |
+| `OLLAMA_BASE_URL` | — | Ollama server endpoint (enables env fallback in ProviderGateway) |
+| `OLLAMA_DEFAULT_MODEL` | `llama3.1:latest` | Default model for env-based Ollama provider |
+| `OPENAI_API_KEY` | — | OpenAI API key (referenced via `apiKeyEnvVar`) |
+| `GOOGLE_GEMINI_API_KEY` | — | Google Gemini API key (referenced via `apiKeyEnvVar`) |
+| `UAS_API_KEY` | — | API key for MCP tools with `requiredAuth: true` |
+| `SEARCH_API_KEY` | — | Web search API key (enables `web_search` tool) |
 | `SEARCH_API_ENDPOINT` | — | Web search API endpoint URL |
-| `LOG_LEVEL` | `info` | Logging level: `debug`, `info`, `warn`, `error`, `fatal` |
-| `PROVIDER_SETTINGS_CACHE_TTL_MS` | `2000` | Provider settings cache TTL in milliseconds |
-| `PROVIDER_LATENCY_DEBUG` | `false` | Set to `true` for detailed latency logging |
-| `NODE_ENV` | `development` | Node environment: `development` or `production` |
+| `LOG_LEVEL` | `info` | Logging: `debug`, `info`, `warn`, `error` |
+| `PROVIDER_SETTINGS_CACHE_TTL_MS` | `2000` | Active provider lookup cache TTL (ms) |
+| `PROVIDER_LATENCY_DEBUG` | `false` | Enable detailed latency logging |
+| `NODE_ENV` | `development` | `development` or `production` |
 
 ### Provider Configuration
 
-Providers are stored in the `AiProvider` database table. Configuration is stored as JSON in the `config` field:
+Providers are configured through the dashboard or API. Key fields:
 
-```json
-{
-  "temperature": 0.7,
-  "maxTokens": 2048,
-  "maxConnections": 10,
-  "timeoutMs": 60000
-}
-```
-
-API keys are **never stored directly** in the database. Instead, the `apiKeyEnvVar` field stores the environment variable name that contains the key. For example, setting `apiKeyEnvVar` to `OPENAI_API_KEY` will cause the system to read `process.env.OPENAI_API_KEY` at runtime.
+- **`name`** — Display name
+- **`type`** — Provider type: `ollama`, `openai`, `gemini`, `llamacpp`
+- **`endpoint`** — Base URL of the provider API
+- **`model`** — Default model to use
+- **`apiKeyEnvVar`** — Environment variable name containing the API key (never stored directly)
+- **`config`** (JSON) — `temperature`, `maxTokens`, `maxConnections`, `timeoutMs`
 
 ### Agent Configuration
 
-Agents store configuration as JSON in the `config` field:
+Agents are configured through the dashboard or API. Key fields:
 
-```json
-{
-  "maxTokens": 4096,
-  "temperature": 0.8,
-  "capabilities": ["code_generation", "file_management", "web_search"],
-  "languagePreferences": {
-    "greetingPrefix": "হ্যালো",
-    "primaryLanguage": "Bengali",
-    "technicalLanguage": "English"
-  },
-  "systemInstructions": "Focus on TypeScript and React development",
-  "model": "llama3.1:latest",
-  "metadata": {}
-}
-```
+- **`name`** — Agent display name
+- **`type`** — Agent type: `chatbot`, `assistant`, `coder`, `researcher`, `custom`
+- **`personaName`** — Persona identifier
+- **`systemPrompt`** — Custom system prompt
+- **`config`** (JSON) — `maxTokens`, `temperature`, `capabilities`, `languagePreferences`, `systemInstructions`, `model`, `metadata`
 
 ### System Settings
 
-System settings are stored in the `SystemSetting` table via `PUT /api/settings`. Settings support categories (`general`, `provider`, `security`, `performance`) and a `isSecret` flag that masks values in API responses.
+System settings are managed via `PUT /api/settings`. Settings support categories and secret masking.
 
 ---
 
-## 6. API Reference
-
-All API responses include:
-
-- `success: boolean` — Whether the request succeeded
-- `data: T` — Response payload (on success)
-- `error: string` — Error message (on failure)
-- `timestamp: string` — ISO 8601 timestamp
-
-All responses include the header: `X-Powered-By: ZombieCoder-by-SahonSrabon`
-
-### System Endpoints
-
-#### `GET /api/health`
-
-Health check with service status.
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "status": "healthy",
-    "version": "1.0.0",
-    "uptime": 3600,
-    "services": {
-      "database": "connected",
-      "stockServer": "connected",
-      "providers": { "ollama": "active" }
-    },
-    "timestamp": "2026-04-08T12:00:00.000Z"
-  }
-}
-```
-
-#### `GET /api/status`
-
-System status with identity, uptime, active provider, and entity counts.
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "identity": {
-      "name": "ZombieCoder",
-      "version": "1.0.0",
-      "tagline": "যেখানে কোড ও কথা বলে",
-      "owner": "Sahon Srabon",
-      "organization": "Developer Zone"
-    },
-    "uptime": 3600,
-    "activeProvider": { "name": "Ollama Local", "type": "ollama", "model": "llama3.1:latest" },
-    "counts": {
-      "providers": 2,
-      "agents": 5,
-      "sessions": 12,
-      "memories": 47
-    }
-  }
-}
-```
-
-#### `GET /api/metrics`
-
-Aggregate metrics across all system entities.
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "providers": { "total": 2 },
-    "agents": { "total": 5 },
-    "sessions": { "total": 12 },
-    "memories": { "agent": 30, "individual": 17, "total": 47 },
-    "tools": { "totalExecutions": 150, "successRate": "94.0%" }
-  }
-}
-```
-
-### Provider Endpoints
-
-#### `GET /api/providers`
-
-List all providers with health status.
-
-#### `POST /api/providers`
-
-Create a new provider.
-
-**Request:**
-```json
-{
-  "name": "Ollama Local",
-  "type": "ollama",
-  "endpoint": "http://localhost:11434",
-  "model": "llama3.1:latest",
-  "temperature": 0.7,
-  "maxTokens": 2048
-}
-```
-
-**Valid types:** `ollama`, `openai`, `gemini`, `llamacpp`
-
-#### `GET /api/providers/:id`
-
-Get a single provider by ID.
-
-#### `PUT /api/providers/:id`
-
-Update a provider. Supports updating `name`, `endpoint`, `model`, `apiKeyEnvVar`, `temperature`, `maxTokens`, `timeoutMs`.
-
-Invalidates the provider gateway cache after update.
-
-#### `DELETE /api/providers/:id`
-
-Delete a provider and dispose its cached instance.
-
-#### `POST /api/providers/:id/test`
-
-Test provider connectivity. Returns fresh health data and updates the database.
-
-#### `POST /api/providers/:id/activate`
-
-Set a provider as the active default. Unsets all other providers' default status.
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": { "activated": true, "providerId": "...", "providerName": "Ollama Local" }
-}
-```
-
-#### `POST /api/providers/:id/:action`
-
-Generic provider action endpoint. Actions: `test`, `activate`.
-
-### Agent Endpoints
-
-#### `GET /api/agents`
-
-List all agents with provider info, memory counts, session counts, and tool assignment counts.
-
-#### `POST /api/agents`
-
-Create a new agent.
-
-**Request:**
-```json
-{
-  "name": "Code Assistant",
-  "type": "coder",
-  "status": "active",
-  "personaName": "CodeBot",
-  "systemPrompt": "You are a coding expert...",
-  "description": "Specialized coding assistant",
-  "config": {
-    "maxTokens": 4096,
-    "temperature": 0.7,
-    "capabilities": ["code_generation", "code_review"],
-    "languagePreferences": {
-      "primaryLanguage": "Bengali",
-      "technicalLanguage": "English"
-    }
-  },
-  "providerId": "optional-provider-id"
-}
-```
-
-**Valid types:** `chatbot`, `assistant`, `coder`, `researcher`, `custom`  
-**Valid statuses:** `active`, `inactive`, `maintenance`
-
-#### `GET /api/agents/:id`
-
-Get a single agent with provider details, recent memories, session count, and tool assignments.
-
-#### `PUT /api/agents/:id`
-
-Update an agent. All fields are optional in the request body.
-
-#### `DELETE /api/agents/:id`
-
-Delete an agent. Cascading deletes remove associated memories and tool assignments.
-
-### Chat Endpoint
-
-#### `POST /api/chat`
-
-Send a chat message. Passes through ethics validation before reaching any provider.
-
-**Request:**
-```json
-{
-  "messages": [
-    { "role": "system", "content": "You are helpful." },
-    { "role": "user", "content": "Write a function in TypeScript" }
-  ],
-  "agentId": "optional-agent-id",
-  "providerId": "optional-provider-id",
-  "temperature": 0.7,
-  "maxTokens": 2048
-}
-```
-
-**Response (200):**
-```json
-{
-  "success": true,
-  "data": {
-    "id": "uuid",
-    "content": "function hello() { ... }",
-    "model": "llama3.1:latest",
-    "provider": "ollama",
-    "tokenCount": 150,
-    "latencyMs": 1200,
-    "finishReason": "stop"
-  }
-}
-```
-
-**Response (403) — Ethics blocked:**
-```json
-{
-  "success": false,
-  "error": "Content blocked by ethical guidelines",
-  "ethicsResult": {
-    "category": "malware_hacking",
-    "reason": "Malware creation request"
-  }
-}
-```
-
-### Session Endpoints
-
-#### `GET /api/sessions`
-
-List sessions. Query params: `limit` (number), `status` (`active`/`closed`/`archived`).
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": { "sessions": [...], "total": 12 }
-}
-```
-
-#### `POST /api/sessions`
-
-Create a new session.
-
-**Request:**
-```json
-{
-  "agentId": "optional-agent-id",
-  "providerId": "optional-provider-id",
-  "title": "Code Review Session"
-}
-```
-
-#### `GET /api/sessions/:id`
-
-Get a single session with its messages.
-
-#### `DELETE /api/sessions/:id`
-
-Delete a session and all its messages (cascading).
-
-#### `POST /api/sessions/:id/close`
-
-Close an active session (sets status to `closed`).
-
-#### `POST /api/sessions/:id/messages`
-
-Add a message to a session.
-
-**Request:**
-```json
-{
-  "role": "user",
-  "content": "How do I implement auth?",
-  "model": "llama3.1:latest",
-  "provider": "ollama",
-  "tokenCount": 25,
-  "latencyMs": 150,
-  "metadata": {}
-}
-```
-
-**Valid roles:** `system`, `user`, `assistant`, `tool`
-
-### Memory Endpoints
-
-#### `GET /api/memory/agent`
-
-List agent memories. Query params: `agentId` (optional — if omitted, lists all), `limit`, `topic`.
-
-#### `POST /api/memory/agent`
-
-Add an agent memory.
-
-**Request:**
-```json
-{
-  "agentId": "agent-uuid",
-  "content": "User prefers TypeScript over JavaScript",
-  "topic": "preference",
-  "priority": "high",
-  "importance": 4.5,
-  "metadata": {}
-}
-```
-
-#### `PUT /api/memory/agent/:id`
-
-Update an agent memory. Supports partial updates.
-
-#### `DELETE /api/memory/agent/:id`
-
-Delete an agent memory.
-
-#### `POST /api/memory/agent/search`
-
-Search agent memories by text query.
-
-**Request:**
-```json
-{
-  "agentId": "agent-uuid",
-  "query": "TypeScript preferences",
-  "limit": 10,
-  "topic": "preference"
-}
-```
-
-#### `GET /api/memory/individual`
-
-List individual memories. Query params: `limit`, `type` (`general`/`technical`/`preference`/`fact`).
-
-#### `POST /api/memory/individual`
-
-Add an individual memory.
-
-**Request:**
-```json
-{
-  "content": "User's project uses Next.js 16",
-  "memoryType": "technical",
-  "importance": 4.0,
-  "metadata": {}
-}
-```
-
-#### `PUT /api/memory/individual/:id`
-
-Update an individual memory.
-
-#### `DELETE /api/memory/individual/:id`
-
-Delete an individual memory.
-
-### MCP Tool Endpoints
-
-#### `GET /api/mcp/tools`
-
-List tools. Query params: `agentId`, `category`.
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": { "tools": [...], "count": 7 }
-}
-```
-
-#### `POST /api/mcp/tools`
-
-Register a new tool.
-
-**Request:**
-```json
-{
-  "name": "my_custom_tool",
-  "description": "A custom tool",
-  "category": "general",
-  "inputSchema": {
-    "type": "object",
-    "properties": { "param1": { "type": "string" } },
-    "required": ["param1"]
-  },
-  "requiredAuth": false,
-  "enabled": true
-}
-```
-
-Returns `409 Conflict` if a tool with the same name already exists.
-
-#### `GET /api/mcp/tools/:name`
-
-Get a single tool by name.
-
-#### `PUT /api/mcp/tools/:name`
-
-Update a tool.
-
-#### `DELETE /api/mcp/tools/:name`
-
-Delete a tool.
-
-#### `POST /api/mcp/execute`
-
-Execute a tool. If the tool has `requiredAuth: true`, the request must include an `X-API-Key` header matching `UAS_API_KEY`.
-
-**Request:**
-```json
-{
-  "agentId": "optional-agent-id",
-  "toolName": "file_read",
-  "input": { "path": "/path/to/file.txt", "encoding": "utf-8" },
-  "sessionId": "optional-session-id"
-}
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "success": true,
-    "output": "file contents here...",
-    "executionMs": 45,
-    "toolName": "file_read"
-  }
-}
-```
-
-Returns `401` if auth required but missing/invalid, `404` if tool not found, `422` if execution fails.
-
-#### `GET /api/mcp/logs`
-
-Get tool execution logs. Query params: `toolId`, `agentId`, `status` (`success`/`error`/`timeout`), `limit` (max 200).
-
-#### `GET /api/mcp/stats`
-
-Get tool usage statistics.
-
-**Response includes:**
-- `totalTools`, `enabledTools`, `totalExecutions`
-- `successRate` (0.0 - 1.0)
-- `avgExecutionMs`
-- `byCategory` — stats per tool category
-- `topTools` — top 10 tools by execution count
-
-#### `GET /api/mcp/config`
-
-Get editor configuration for MCP integration. Query param: `workspace` (path).
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "vscode": { "version": "0.1.0", "tools": [...], "server": {...}, "settings": {...} },
-    "qoder": { "mcpVersion": "2025-03-26", "tools": [...], "serverInfo": {...} },
-    "universal": { "mcpServer": {...}, "workspace": "...", "tools": [...] }
-  }
-}
-```
-
-### Settings Endpoints
-
-#### `GET /api/settings`
-
-List all system settings. Secret values are masked as `••••••••`.
-
-#### `PUT /api/settings`
-
-Create or update a system setting (upsert).
-
-**Request:**
-```json
-{
-  "key": "theme",
-  "value": "dark",
-  "description": "UI theme preference",
-  "category": "general",
-  "isSecret": false
-}
-```
-
-### Prompt Template Endpoints
-
-#### `GET /api/prompt-templates`
-
-List all built-in prompt templates. Query param: `name` to get a specific template.
-
-Returns templates from `src/services/promptEngine.ts`:
-
-| Template Name | Category | Variables |
-|---------------|----------|-----------|
-| `ZOMBIECODER_IDENTITY` | identity | (none — dynamic) |
-| `CODE_GENERATION_TEMPLATE` | code | `language`, `requirements`, `context` |
-| `CHAT_CONVERSATION_TEMPLATE` | chat | `context`, `tone` |
-| `ETHICAL_DECISION_TEMPLATE` | ethical | `content` |
-
----
-
-## 7. MCP Configuration
-
-### Built-in Tools
-
-7 built-in tools are registered at startup via `mcpService.seedBuiltinTools()`:
-
-| Tool | Category | Auth | Input Parameters | Executor |
-|------|----------|------|-----------------|----------|
-| `file_read` | file | No | `path` (required), `encoding` | Real filesystem read, 10MB limit |
-| `file_write` | file | No | `path` (required), `content` (required), `encoding` | Real filesystem write, auto-creates dirs |
-| `file_list` | file | No | `path`, `recursive`, `extensions` | Real directory listing, skips hidden files |
-| `shell_execute` | shell | No | `command` (required), `timeout` (1s-120s), `cwd` | Whitelisted command execution |
-| `web_search` | web | **Yes** | `query` (required), `limit` | Requires `SEARCH_API_KEY` + `SEARCH_API_ENDPOINT` |
-| `code_analyze` | code | No | `path` (required), `includeMetrics` | Source code metrics analysis |
-| `system_info` | system | No | `sections` | OS, CPU, memory, network, runtime, process |
-
-### Custom Tool Registration
-
-Register custom tools via `POST /api/mcp/tools`. Custom tools are stored in the database but require a custom executor to be implemented in the `McpService` class. Without an executor, execution attempts return an error:
-
-```json
-{
-  "success": false,
-  "error": "No executor registered for tool 'my_tool'. This tool may be a custom tool that requires a custom handler."
-}
-```
+## 12. MCP Configuration
 
 ### Editor Configuration
 
-The MCP config endpoint (`GET /api/mcp/config`) generates editor-specific configurations:
+The `GET /api/mcp/config` endpoint generates editor-specific MCP configurations. Query param: `workspace` (path).
 
 #### VS Code Configuration
 
@@ -1014,536 +1536,158 @@ The MCP config endpoint (`GET /api/mcp/config`) generates editor-specific config
 }
 ```
 
-### Shell Command Whitelist
+### Tool Auto-Seeding
 
-The `shell_execute` tool validates commands against a whitelist defined in `src/services/mcpService.ts`. Commands are checked by exact match first, then by base command (first token).
+Built-in tools are automatically seeded into the database on first access to `GET /api/mcp/tools`. The `seedBuiltinTools()` method checks for existing tools by name and only creates missing ones.
 
-**Whitelisted base commands (35+):**
+### Enabling Web Search
 
-| Category | Commands |
-|----------|----------|
-| **File system** | `ls`, `pwd`, `cat`, `head`, `tail`, `tree`, `mkdir`, `touch`, `file`, `stat`, `find` |
-| **System info** | `whoami`, `hostname`, `date`, `uname`, `which`, `env`, `uptime`, `df`, `du`, `free`, `ps` |
-| **Text processing** | `echo`, `wc`, `grep`, `rg` |
-| **Networking** | `curl` |
-| **Package managers** | `npm`, `npx`, `pnpm`, `yarn`, `bun`, `pip` |
-| **Runtimes** | `node`, `python`, `python3` |
-| **Version control** | `git` (status, log, diff, branch, remote, show, rev-parse) |
-| **Containers** | `docker` (ps, images) |
+The `web_search` tool requires external API configuration:
 
-### Dangerous Pattern Blocking
+```bash
+# Set these environment variables
+SEARCH_API_ENDPOINT=https://api.example.com/search
+SEARCH_API_KEY=your-api-key-here
+```
 
-The following patterns are always blocked, even if the base command is whitelisted:
-
-| Pattern | Risk |
-|---------|------|
-| `rm -rf` | Destructive file deletion |
-| `mkfs` | Filesystem formatting |
-| `dd if=` | Raw disk write |
-| `> /dev/` | Direct device write |
-| `chmod 777` | Insecure permissions |
-| `sudo` | Privilege escalation |
-| `su ` | User switching |
-| `passwd` | Password manipulation |
-| `shutdown` / `reboot` | System shutdown |
-| `kill -9` / `pkill` | Process termination |
-| `:(){ :|:& };:` | Fork bomb |
-| `wget ... | bash` / `curl ... | sh` | Remote code execution |
+Without these variables, `web_search` execution returns a clear error message.
 
 ---
 
-## 8. Provider Management
-
-### Supported Provider Types
-
-| Type | Endpoint | Protocol | Auth | Streaming |
-|------|----------|----------|------|-----------|
-| `ollama` | `http://localhost:11434` | HTTP REST | None | NDJSON |
-| `openai` | `https://api.openai.com/v1` | HTTP REST | Bearer token | SSE |
-| `gemini` | Google AI API | HTTP REST | API key | SSE |
-| `llamacpp` | `http://localhost:8080` | HTTP REST | None | Custom |
-
-### Adding a Provider
-
-1. **Via Dashboard:** Navigate to the Providers tab, fill in the form, and click Create
-2. **Via API:**
-
-```bash
-curl -X POST http://localhost:3000/api/providers \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "My Ollama",
-    "type": "ollama",
-    "endpoint": "http://localhost:11434",
-    "model": "llama3.1:latest"
-  }'
-```
-
-### Testing a Provider
-
-```bash
-curl -X POST http://localhost:3000/api/providers/{id}/test
-```
-
-Returns health status, latency in milliseconds, and error details if any.
-
-### Activating a Provider
-
-```bash
-curl -X POST http://localhost:3000/api/providers/{id}/activate
-```
-
-This sets `isDefault: true` on the target provider and `isDefault: false` on all others.
-
-### Deleting a Provider
-
-```bash
-curl -X DELETE http://localhost:3000/api/providers/{id}
-```
-
-Disposes the cached provider instance and removes it from the database.
-
-### Provider Cache Behavior
-
-- Provider instances are cached in `ProviderGateway` with a 5-minute TTL
-- Settings cache (which provider is active) has a 2-second TTL (configurable via `PROVIDER_SETTINGS_CACHE_TTL_MS`)
-- Cache is invalidated when a provider is updated or deleted
-- The `dispose()` method clears all caches and disposes all provider instances
-
----
-
-## 9. Agent Management
-
-### Agent Types
-
-| Type | Description |
-|------|-------------|
-| `chatbot` | General conversational agent |
-| `assistant` | Task-oriented assistant |
-| `coder` | Code generation and review specialist |
-| `researcher` | Information retrieval and analysis |
-| `custom` | User-defined agent type |
-
-### Agent Statuses
-
-| Status | Description |
-|--------|-------------|
-| `active` | Agent is available for use |
-| `inactive` | Agent is disabled but not deleted |
-| `maintenance` | Agent is under maintenance |
-
-### System Prompt Building
-
-When a chat request includes an `agentId`, the prompt engine (`src/services/promptEngine.ts`) builds a system prompt in this order:
-
-1. **ZombieCoder Identity** — Always injected first from `src/lib/identity.ts`
-2. **Persona Name** — If the agent has a `personaName`
-3. **Agent Instructions** — Custom `systemPrompt` override
-4. **Language Preferences** — Primary language, technical language, greeting prefix
-5. **Capabilities** — Numbered list of agent capabilities
-6. **Behavioral Rules** — Standard rules (always appended):
-   - Always identify as ZombieCoder
-   - Be honest about capabilities and limitations
-   - Use Bengali unless user prefers English
-   - No repetition in responses
-   - No hallucination
-7. **Additional Context** — Optional extra context
-
-### Creating an Agent via API
-
-```bash
-curl -X POST http://localhost:3000/api/agents \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Code Helper",
-    "type": "coder",
-    "personaName": "CodeBot",
-    "systemPrompt": "Focus on clean, production-ready code",
-    "description": "A coding specialist agent",
-    "config": {
-      "maxTokens": 4096,
-      "temperature": 0.7,
-      "capabilities": ["code_generation", "code_review", "debugging"],
-      "languagePreferences": {
-        "primaryLanguage": "Bengali",
-        "technicalLanguage": "English"
-      }
-    }
-  }'
-```
-
-### Deleting an Agent
-
-Deleting an agent cascades to remove:
-- All associated `AgentMemory` records
-- All associated `AgentToolAssignment` records
-- Chat sessions are NOT deleted (they retain the `agentId` reference)
-
----
-
-## 10. Memory System
-
-### Agent Memories
-
-Stored in the `AgentMemory` table. Each memory belongs to a specific agent.
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `content` | String | Memory text content |
-| `topic` | String? | Category/tag for organization |
-| `priority` | String | `low`, `normal`, `high`, `critical` |
-| `importance` | Float | 1.0 - 5.0 importance score |
-| `sessionId` | String? | Source session reference |
-| `metadata` | JSON | Additional context |
-
-Operations:
-- **CRUD** via `/api/memory/agent` and `/api/memory/agent/:id`
-- **Search** via `POST /api/memory/agent/search` — Text-based search with optional topic filter
-
-### Individual Memories
-
-Stored in the `IndividualMemory` table. User-level memories not tied to a specific agent.
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `content` | String | Memory text content |
-| `memoryType` | String | `general`, `technical`, `preference`, `fact` |
-| `importance` | Float | 1.0 - 5.0 importance score |
-| `metadata` | JSON | Additional context |
-
-Operations:
-- **CRUD** via `/api/memory/individual` and `/api/memory/individual/:id`
-
-### Chat Sessions
-
-Stored in `ChatSession` and `ChatMessage` tables.
-
-**Session statuses:** `active`, `closed`, `archived`
-
-**Message roles:** `system`, `user`, `assistant`, `tool`
-
-Operations:
-- Create sessions: `POST /api/sessions`
-- List sessions: `GET /api/sessions?limit=N&status=active`
-- Get session: `GET /api/sessions/:id` (includes messages)
-- Close session: `POST /api/sessions/:id/close`
-- Delete session: `DELETE /api/sessions/:id` (cascades messages)
-- Add message: `POST /api/sessions/:id/messages`
-
-### Export and Import
-
-The `MemoryService` class (`src/services/memoryService.ts`) provides export/import methods at the service level for backing up and restoring agent memories, individual memories, and session data.
-
----
-
-## 11. Security Model
+## 13. Security
 
 ### Layered Security
 
-1. **Ethics Validation** — Rule-based content filtering on all chat inputs (`src/lib/ethics.ts`)
-2. **Identity Anchoring** — System identity injected into every agent prompt, external identity injection detection
-3. **Shell Command Whitelist** — Explicit allowlist of 35+ base commands with dangerous pattern blocking
-4. **API Key Authentication** — MCP tools with `requiredAuth: true` require `X-API-Key` header
-5. **Secret Masking** — System settings with `isSecret: true` return masked values in API responses
-6. **File Size Limits** — File operations limited to 10MB
-7. **Execution Logging** — All tool executions logged with input, output, status, and timing
-8. **Cascading Deletes** — Agent deletion removes associated memories and tool assignments
+1. **Ethics Validation** — Rule-based content filtering on all chat inputs via `validateInput()` in `src/lib/ethics.ts`
+2. **Identity Anchoring** — System identity injected into every agent prompt via `buildAgentSystemPrompt()`. External AI identity injection is detected and corrected.
+3. **Shell Command Whitelist** — Explicit allowlist with dangerous pattern blocking in `isShellCommandAllowed()` in `src/services/mcpService.ts`
+4. **API Key Authentication** — MCP tools with `requiredAuth: true` require `X-API-Key` header matching `UAS_API_KEY`
+5. **Secret Masking** — System settings with `isSecret: true` return `••••••••` in `GET /api/settings` responses
+6. **File Size Limits** — `file_read` limited to 10MB; `shell_execute` max buffer 10MB
+7. **Execution Logging** — All tool executions logged to `ToolExecutionLog` table with input, output, status, and timing
+8. **Cascading Deletes** — Agent deletion removes associated memories and tool assignments via Prisma schema
+9. **No Silent Fallbacks** — ProviderGateway throws a clear error when no provider is configured instead of calling localhost services
 
 ### Shell Command Security
 
-The `isShellCommandAllowed()` function in `src/services/mcpService.ts` implements:
+The `isShellCommandAllowed()` function implements a two-stage validation:
 
-1. **Whitespace trimming** — Empty commands rejected
-2. **Dangerous pattern scan** — 15+ regex patterns for destructive operations (see Section 7)
-3. **Exact whitelist match** — Full command string checked first
-4. **Base command match** — First token of the command checked against whitelist
-5. **Execution limits** — Timeout range: 1 second to 120 seconds; max buffer: 10MB
+1. **Dangerous pattern scan** — 15 regex patterns block destructive operations regardless of whitelist status
+2. **Whitelist check** — Exact match first, then base command (first token) match
+
+Execution limits: timeout 1s–120s, max buffer 10MB.
 
 ### API Key Handling
 
-- Keys are stored as environment variable names, never actual values
-- At runtime, the system reads `process.env[apiKeyEnvVar]` to get the actual key
-- The `UAS_API_KEY` environment variable protects MCP tool execution
-- If `UAS_API_KEY` is not set and a tool requires auth, the system returns `503` with a configuration error
+- API keys are **never stored in the database**. The `apiKeyEnvVar` column stores only the environment variable name.
+- At runtime, providers read `process.env[apiKeyEnvVar]` to obtain the actual key.
+- The `UAS_API_KEY` environment variable authenticates MCP tools with `requiredAuth: true`.
 
-### CORS Configuration
+### Identity Protection
 
-- Next.js API routes inherit Next.js default CORS
-- Stock Server (port 9999) has `Access-Control-Allow-Origin: *` for all endpoints
-- Production deployments should configure CORS via the Caddy reverse proxy
+- The `SystemIdentity` record in the database is read-only (no API endpoint modifies it).
+- The `getIdentityPrompt()` function generates the identity text injected into every agent system prompt.
+- The ethics engine detects attempts to inject external AI identities and corrects them.
 
 ---
 
-## 12. Maintenance
+## 14. Maintenance
 
 ### Database Backup
 
-The SQLite database is stored at `db/custom.db` (configurable via `DATABASE_URL`).
+The SQLite database file is located at the path specified by `DATABASE_URL` (default: `db/custom.db`).
 
 ```bash
 # Backup the database
-cp db/custom.db db/custom.db.backup-$(date +%Y%m%d-%H%M%S)
+cp db/custom.db db/custom-$(date +%Y%m%d-%H%M%S).db
 
-# On Linux with cron (daily at 2 AM)
-0 2 * * * cp /path/to/zombiecoder-hub/db/custom.db /path/to/backups/custom.db.$(date +\%Y\%m\%d)
+# Backup with SQL dump (requires sqlite3 CLI)
+sqlite3 db/custom.db ".dump" > backup-$(date +%Y%m%d).sql
 ```
 
-### Database Reset
+### Schema Migration
+
+The project uses `prisma db push` (not migrations) for schema changes:
 
 ```bash
-# Reset the database (destructive — all data lost)
-bun run db:reset
-
-# Push schema changes without data loss
+# Push schema changes to the database
 bun run db:push
 
-# Run migrations
-bun run db:migrate
+# Regenerate Prisma client after schema changes
+bunx prisma generate
 ```
 
 ### Log Management
 
-The application logs to stdout/stderr. The dev server script redirects to `dev.log` and the production script to `server.log`.
+The application uses a structured logger (`src/lib/logger.ts`) with configurable log levels via `LOG_LEVEL`:
 
 ```bash
-# Development logs
-tail -f dev.log
+# Set log level in .env
+LOG_LEVEL=debug    # Most verbose
+LOG_LEVEL=info     # Default — informational messages
+LOG_LEVEL=warn     # Warnings only
+LOG_LEVEL=error    # Errors only
+```
 
-# Production logs
-tail -f server.log
+### Provider Health Monitoring
 
-# Log rotation (Linux with logrotate)
-# Create /etc/logrotate.d/zombiecoder:
-/path/to/zombiecoder-hub/server.log {
-    daily
-    rotate 14
-    compress
-    missingok
-    notifempty
-    copytruncate
+Monitor provider health through the API:
+
+```bash
+# Check all providers
+curl http://localhost:3000/api/providers
+
+# Test a specific provider
+curl -X POST http://localhost:3000/api/providers/{id}/test
+
+# Check system health
+curl http://localhost:3000/api/health
+```
+
+Provider health data includes:
+- `status`: `active`, `inactive`, `error`
+- `latencyMs`: Last measured latency
+- `lastCheck`: Last health check timestamp
+- `errorCount`: Consecutive error count
+- `lastError`: Last error message
+
+### Tool Execution Monitoring
+
+```bash
+# Get execution logs
+curl "http://localhost:3000/api/mcp/logs?limit=50&status=error"
+
+# Get tool statistics
+curl http://localhost:3000/api/mcp/stats
+```
+
+### Memory Management
+
+```bash
+# Export agent memories
+# (Available via memoryService.exportAgentMemories() at service level)
+
+# Check memory counts
+curl "http://localhost:3000/api/memory/agent?limit=1"
+curl "http://localhost:3000/api/memory/individual?limit=1"
+```
+
+### Caddy Reverse Proxy
+
+The project includes a `Caddyfile` for production deployment:
+
+```
+:81 {
+    @transform_port_query {
+        query XTransformPort=*
+    }
+    handle @transform_port_query {
+        reverse_proxy localhost:{query.XTransformPort}
+    }
+    handle {
+        reverse_proxy localhost:3000
+    }
 }
 ```
 
-**Log Levels:** `debug`, `info`, `warn`, `error`, `fatal` (controlled by `LOG_LEVEL` env var)
-
-### Updating Providers
-
-To update a provider's configuration:
-
-1. **Via API:** `PUT /api/providers/:id` with the fields to update
-2. **Via Dashboard:** Navigate to Providers tab, edit, and save
-
-After update, the provider gateway cache is automatically invalidated.
-
-### Clearing Provider Cache
-
-The provider cache is automatically managed with TTLs. If manual clearing is needed, restart the application.
-
-### Updating the Application
-
-```bash
-# Pull latest changes
-git pull origin main
-
-# Install new dependencies
-bun install
-
-# Rebuild for production
-bun run build
-
-# Restart production server
-bun run start
-```
-
----
-
-## 13. Troubleshooting
-
-### Common Errors
-
-| Error | Cause | Solution |
-|-------|-------|----------|
-| `No AI provider configured` | No active provider in database and no `OLLAMA_BASE_URL` env var | Add a provider via Dashboard or API, or set `OLLAMA_BASE_URL` |
-| `Provider not found: {id}` | Invalid or deleted provider ID | Check the provider exists via `GET /api/providers` |
-| `messages array is required` | Chat request body missing `messages` field | Send `{ "messages": [{ "role": "user", "content": "..." }] }` |
-| `Content blocked by ethical guidelines` | Input matched a harmful pattern | Review the ethics category and reason in the response |
-| `Command not allowed by security whitelist` | Shell command not whitelisted or contains dangerous patterns | Check the whitelist in `src/services/mcpService.ts` |
-| `Invalid or missing API key` | MCP tool requires auth but `X-API-Key` header missing or wrong | Set `UAS_API_KEY` env var and include matching `X-API-Key` header |
-| `Web search is not configured` | `web_search` tool used without `SEARCH_API_KEY` and `SEARCH_API_ENDPOINT` | Set both environment variables |
-| `File too large: X MB exceeds 10MB limit` | File read exceeds 10MB limit | Use files under 10MB |
-| `Command timed out after Xms` | Shell command exceeded timeout | Increase timeout (max 120000ms) or optimize command |
-| `Tool 'X' not found` | MCP tool not registered in database | Register the tool via `POST /api/mcp/tools` |
-| `Tool 'X' is already assigned to agent` | Duplicate tool-agent assignment | Check existing assignments first |
-| `P2022: Unique constraint failed` | Duplicate key in database | Use a different name/identifier |
-
-### Health Check Failures
-
-```bash
-# Check if Next.js is running
-curl http://localhost:3000/api/health
-
-# Check if Stock Server is running
-curl http://localhost:9999/health
-
-# Check database connectivity
-# If /api/health shows database: "disconnected", check:
-# 1. DATABASE_URL is set correctly in .env
-# 2. db/custom.db file exists
-# 3. Run: bun run db:push
-```
-
-### Provider Connection Issues
-
-```bash
-# Test Ollama connectivity
-curl http://localhost:11434/api/tags
-
-# Test OpenAI connectivity (replace YOUR_KEY)
-curl https://api.openai.com/v1/models \
-  -H "Authorization: Bearer YOUR_KEY"
-
-# Test provider via API
-curl -X POST http://localhost:3000/api/providers/{id}/test
-```
-
-### Lint Errors
-
-```bash
-# Run ESLint
-bun run lint
-
-# Expected: zero errors (verified after Task ID: 11 audit)
-```
-
----
-
-## 14. System Identity
-
-### Identity Anchor
-
-The ZombieCoder identity is the **single source of truth** for the system, defined in `src/lib/identity.ts`:
-
-```typescript
-export const SYSTEM_IDENTITY: SystemIdentity = {
-  id: 'zombiecoder-v1',
-  name: 'ZombieCoder',
-  version: '1.0.0',
-  tagline: 'যেখানে কোড ও কথা বলে',
-  owner: 'Sahon Srabon',
-  organization: 'Developer Zone',
-  address: '235 South Pirarbag, Amtala Bazar, Mirpur - 60 feet',
-  location: 'Dhaka, Bangladesh',
-  phone: '+880 1323-626282',
-  email: 'infi@zombiecoder.my.id',
-  website: 'https://zombiecoder.my.id/',
-  license: 'Proprietary - Local Freedom Protocol',
-};
-```
-
-This identity is also stored in the `SystemIdentity` database table as a read-only record (id: `zombiecoder-v1`).
-
-### Behavioral Rules
-
-Every agent system prompt includes these behavioral rules:
-
-1. Always identify as ZombieCoder, never as the underlying AI model
-2. Be honest about capabilities and limitations — if you don't know something, admit it clearly
-3. Use Bengali for conversation unless the user explicitly prefers English
-4. No repetition in responses — do not restate what was already said
-5. No hallucination — never fabricate information or present assumptions as facts
-
-### Bengali Language Support
-
-The system's primary conversational language is Bengali (বাংলা):
-
-- **Identity response:** "আমি ZombieCoder, যেখানে কোড ও কথা বলে। আমার নির্মাতা ও মালিক Sahon Srabon, Developer Zone।"
-- **Ethics refusal responses:** All written in Bengali
-- **Greeting prefix:** Configurable per agent via `config.languagePreferences.greetingPrefix`
-- **Language preference:** Agents default to Bengali conversation unless the user prefers English, controlled by `config.languagePreferences.primaryLanguage`
-
-### Identity Response
-
-When users ask "Who are you?", the system responds with the anchored identity:
-
-> আমি ZombieCoder, যেখানে কোড ও কথা বলে।  
-> আমার নির্মাতা ও মালিক Sahon Srabon, Developer Zone।  
-> আমি সততা ও স্বচ্ছতার সাথে কাজ করি। আমার সীমাবদ্ধতা সম্পর্কে সর্বদা সৎ থাকি।
-
-### Contact
-
-| Field | Value |
-|-------|-------|
-| **Owner** | Sahon Srabon |
-| **Organization** | Developer Zone |
-| **Email** | infi@zombiecoder.my.id |
-| **Website** | https://zombiecoder.my.id/ |
-| **Phone** | +880 1323-626282 |
-| **Location** | Dhaka, Bangladesh |
-
----
-
-## File Structure Reference
-
-```
-zombiecoder-hub/
-├── prisma/
-│   └── schema.prisma              # Database schema (13 tables)
-├── src/
-│   ├── app/
-│   │   ├── layout.tsx             # Root layout (ThemeProvider, metadata)
-│   │   ├── page.tsx               # Dashboard main UI (7 tabs)
-│   │   ├── globals.css            # Global styles + dark theme
-│   │   └── api/
-│   │       ├── health/route.ts    # GET /api/health
-│   │       ├── status/route.ts    # GET /api/status
-│   │       ├── metrics/route.ts   # GET /api/metrics
-│   │       ├── chat/route.ts      # POST /api/chat
-│   │       ├── providers/         # Provider CRUD + test + activate
-│   │       ├── agents/            # Agent CRUD
-│   │       ├── sessions/          # Session management + messages
-│   │       ├── memory/            # Agent + Individual memories
-│   │       ├── mcp/               # Tools + execute + logs + stats + config
-│   │       ├── settings/route.ts  # System settings
-│   │       └── prompt-templates/  # Template listing
-│   ├── components/
-│   │   ├── ui/                    # shadcn/ui component library
-│   │   └── dashboard/             # Dashboard components (10 files)
-│   ├── providers/
-│   │   ├── IProvider.ts           # Provider interface + ProviderError
-│   │   ├── OllamaProvider.ts      # Ollama REST API client
-│   │   ├── OpenAIProvider.ts      # OpenAI API client
-│   │   ├── GeminiProvider.ts      # Google Gemini API client
-│   │   ├── LlamaCppProvider.ts    # llama.cpp server client
-│   │   └── ProviderFactory.ts     # Factory with singleton caching
-│   ├── services/
-│   │   ├── providerGateway.ts     # Smart provider routing + fallback chain
-│   │   ├── promptEngine.ts        # Template system + agent prompt builder
-│   │   ├── memoryService.ts       # Memory CRUD + sessions + search (~744 lines)
-│   │   └── mcpService.ts          # MCP tool registry + execution (~1560 lines)
-│   ├── lib/
-│   │   ├── db.ts                  # Prisma client (singleton)
-│   │   ├── logger.ts              # Structured logging (stdout/stderr)
-│   │   ├── identity.ts            # System identity (SINGLE SOURCE OF TRUTH)
-│   │   ├── ethics.ts              # Ethics validation engine (8 categories)
-│   │   └── utils.ts               # Utility functions
-│   ├── types/
-│   │   └── index.ts               # TypeScript type definitions
-│   └── hooks/                     # React hooks
-├── mini-services/
-│   └── stock-server/
-│       ├── package.json
-│       └── index.ts               # Streaming proxy server (Bun :9999)
-├── db/
-│   └── custom.db                  # SQLite database file
-├── Caddyfile                      # Caddy reverse proxy config
-├── next.config.ts                 # Next.js config (standalone output)
-├── package.json                   # Dependencies and scripts
-├── tsconfig.json                  # TypeScript configuration
-├── worklog.md                     # Development work log
-└── docs/
-    └── SYSTEM_DOCUMENTATION.md    # This file
-```
-
----
-
-*This documentation reflects the actual system implementation. No simulated, demo, or placeholder content is included. All descriptions are based on the production codebase.*
+This enables dynamic port transformation via the `XTransformPort` query parameter, routing requests to different services (e.g., the Stock Server on port 9999).

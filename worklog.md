@@ -258,3 +258,88 @@ Stage Summary:
 - MCP tools auto-seed on first access (7 tools)
 - Comprehensive documentation created with install, config, security, and troubleshooting
 - System verified with authentic testing — no demos, mocks, or simulations
+
+---
+Task ID: 6 (Session 2)
+Agent: documentation-agent
+Task: Create comprehensive system documentation
+
+Work Log:
+- Read all previous agents' work records from worklog.md
+- Read all 15 key project files to understand actual architecture:
+  - prisma/schema.prisma (13 tables with all fields and relations)
+  - src/types/index.ts (all TypeScript type definitions)
+  - src/services/providerGateway.ts (ProviderGateway routing chain)
+  - src/services/promptEngine.ts (template system + agent prompt building)
+  - src/services/memoryService.ts (memory CRUD + sessions + search)
+  - src/services/mcpService.ts (MCP tool registry + 7 built-in tools)
+  - src/lib/identity.ts (system identity definition)
+  - src/lib/ethics.ts (ethics validation with 8 categories)
+  - src/providers/IProvider.ts (ILLMProvider interface)
+  - src/providers/OllamaProvider.ts (real Ollama implementation)
+  - src/providers/ProviderFactory.ts (singleton factory with caching)
+  - src/app/api/chat/route.ts (ethics + gateway integration)
+  - src/app/api/agents/route.ts (agent CRUD)
+  - src/app/api/providers/route.ts (provider CRUD)
+  - src/app/api/health/route.ts (health check)
+  - src/app/api/metrics/route.ts (aggregate metrics)
+- Read all 28 API route files to document exact request/response formats
+- Wrote comprehensive SYSTEM_DOCUMENTATION.md with 14 sections
+- All documentation based strictly on actual code — zero fabricated features
+
+Stage Summary:
+- Created /home/z/my-project/docs/SYSTEM_DOCUMENTATION.md
+- Documentation covers 14 sections based on actual code analysis:
+  1. System Overview (capabilities, tech stack, project structure)
+  2. Architecture Diagram (data flow, prompt building pipeline)
+  3. API Reference (28 routes with real request/response formats)
+  4. Provider System (ILLMProvider, ProviderFactory, ProviderGateway)
+  5. Agent System (types, statuses, prompt building, deletion cascades)
+  6. Memory System (3 tiers, pagination, search, export/import)
+  7. MCP (7 built-in tools, shell whitelist, dangerous patterns)
+  8. Ethics Framework (8 categories, validation flow, identity anchoring)
+  9. Database Schema (13 tables with all fields and relationships)
+  10. Installation Guide (Windows and Linux step-by-step)
+  11. Configuration (env vars, provider config, agent config)
+  12. MCP Configuration (VS Code, Qoder, universal editor configs)
+  13. Security (9-layer model, shell security, API key handling, identity protection)
+  14. Maintenance (backup, migration, logging, health monitoring, Caddy)
+- No fabricated features documented — all information derived from actual source files
+
+---
+Task ID: 13 (Session 3 - User Feedback)
+Agent: Main Coordinator
+Task: Fix agent form field mapping, add shadcn Label component, verify system integrity
+
+Work Log:
+- Fixed CRITICAL agent form field mismatch in agents-panel.tsx:
+  - Frontend formData used 'persona' field but API expected 'personaName' and 'description'
+  - Changed formData state: persona → personaName, added description field
+  - Updated resetForm, handleEdit to use correct field names
+  - Split single "Persona / Description" input into two separate fields: "Persona Name" and "Description"
+  - Agent creation/editing now correctly saves both personaName and description
+- Added proper shadcn/ui Label component (src/components/ui/label.tsx):
+  - Used @radix-ui/react-label which was already installed
+  - Removed 3 duplicate local Label function definitions from:
+    - agents-panel.tsx
+    - providers-panel.tsx
+    - memory-panel.tsx
+  - All panels now import from @/components/ui/label
+- Full audit of all provider implementations:
+  - OllamaProvider.ts: Real HTTP calls to /api/chat and /api/tags, no mocks
+  - OpenAIProvider.ts: Real HTTP calls to /chat/completions
+  - GeminiProvider.ts: Real HTTP calls to generativelanguage.googleapis.com
+  - LlamaCppProvider.ts: Real HTTP calls to /completion
+  - ProviderGateway: Routes through DB → ENV → Error (no silent localhost calls)
+- Fixed Prisma client generation issue (JuiceFS .config file blocking prisma CLI)
+- Verified database: 13 tables all present in SQLite (SystemIdentity, AiProvider, Agent, AgentMemory, IndividualMemory, ChatSession, ChatMessage, McpTool, AgentToolAssignment, ToolExecutionLog, SystemSetting, ApiAuditLog, PromptTemplate)
+- Ran ESLint: Zero errors
+- Started dev server: Compiles and runs cleanly, all API routes respond correctly
+- Zero hydration errors, zero demo/mock/simulation code
+
+Stage Summary:
+- Agent persona/description now correctly saves on create and edit
+- Unified Label component across all panels
+- System verified: no demo code, no mock data, no hydration errors
+- Database intact with all 13 tables
+- Comprehensive system documentation updated with 14 sections

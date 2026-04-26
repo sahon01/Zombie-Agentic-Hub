@@ -42,6 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
@@ -108,7 +109,8 @@ export function AgentsPanel() {
   const [formData, setFormData] = useState({
     name: "",
     type: "assistant",
-    persona: "",
+    personaName: "",
+    description: "",
     systemPrompt: "",
     providerId: "",
   });
@@ -136,7 +138,8 @@ export function AgentsPanel() {
     setFormData({
       name: "",
       type: "assistant",
-      persona: "",
+      personaName: "",
+      description: "",
       systemPrompt: "",
       providerId: "",
     });
@@ -171,7 +174,8 @@ export function AgentsPanel() {
     setFormData({
       name: agent.name,
       type: agent.type || "assistant",
-      persona: agent.personaName || agent.persona || "",
+      personaName: agent.personaName || agent.persona || "",
+      description: agent.description || "",
       systemPrompt: agent.systemPrompt || "",
       providerId: agent.providerId || "",
     });
@@ -260,12 +264,22 @@ export function AgentsPanel() {
         </Select>
       </div>
       <div className="space-y-2">
-        <Label>Persona / Description</Label>
+        <Label>Persona Name</Label>
+        <Input
+          placeholder="e.g., ZombieCoder Dev Agent"
+          value={formData.personaName}
+          onChange={(e) =>
+            setFormData({ ...formData, personaName: e.target.value })
+          }
+        />
+      </div>
+      <div className="space-y-2">
+        <Label>Description</Label>
         <Input
           placeholder="e.g., Helpful coding assistant"
-          value={formData.persona}
+          value={formData.description}
           onChange={(e) =>
-            setFormData({ ...formData, persona: e.target.value })
+            setFormData({ ...formData, description: e.target.value })
           }
         />
       </div>
@@ -681,14 +695,4 @@ export function AgentsPanel() {
   );
 }
 
-// Simple Label component to avoid extra import
-function Label({ children, ...props }: { children: React.ReactNode; className?: string } & React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return (
-    <label
-      className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 ${props.className || ""}`}
-      {...props}
-    >
-      {children}
-    </label>
-  );
-}
+
