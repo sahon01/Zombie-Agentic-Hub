@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { HealthBadge } from "./health-badge";
 import { useTheme } from "next-themes";
 import { Moon, Sun, Github, Activity } from "lucide-react";
@@ -28,7 +29,14 @@ const tabTitles: Record<TabId, string> = {
 };
 
 export function Header({ activeTab, healthStatus }: HeaderProps) {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // Avoid hydration mismatch by mounting only on client
+    const timer = setTimeout(() => setMounted(true), 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <header className="flex items-center justify-between h-14 px-6 border-b border-border bg-card shrink-0">
@@ -80,12 +88,17 @@ export function Header({ activeTab, healthStatus }: HeaderProps) {
               variant="ghost"
               size="icon"
               className="size-8 text-muted-foreground hover:text-foreground"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+              suppressHydrationWarning
             >
-              {theme === "dark" ? (
-                <Sun className="size-4" />
+              {mounted ? (
+                resolvedTheme === "dark" ? (
+                  <Sun className="size-4" />
+                ) : (
+                  <Moon className="size-4" />
+                )
               ) : (
-                <Moon className="size-4" />
+                <span className="size-4" />
               )}
             </Button>
           </TooltipTrigger>

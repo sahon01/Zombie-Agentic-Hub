@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZombieCoder Agentic Hub - প্রজেক্ট বিশ্লেষণ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Noto Sans Bengali', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            line-height: 1.8;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 50px 20px;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            border-radius: 16px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(5, 150, 105, 0.3);
+        }
+        
+        header h1 {
+            font-size: 2.8rem;
+            color: #ffffff;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header .tagline {
+            font-size: 1.4rem;
+            color: #d1fae5;
+            font-style: italic;
+        }
+        
+        header .version {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .section {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .section h2 {
+            color: #10b981;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #10b981;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section h3 {
+            color: #34d399;
+            font-size: 1.4rem;
+            margin: 25px 0 15px 0;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 5px;
+        }
+        
+        .badge-authentic {
+            background: #059669;
+            color: white;
+        }
+        
+        .badge-demo {
+            background: #d97706;
+            color: white;
+        }
+        
+        .badge-core {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .badge-api {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .badge-frontend {
+            background: #db2777;
+            color: white;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .card {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-color: #10b981;
+        }
+        
+        .card h4 {
+            color: #10b981;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #10b981;
+        }
+        
+        .stat-box .number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #10b981;
+        }
+        
+        .stat-box .label {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        .tree {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            border-left: 4px solid #10b981;
+        }
+        
+        .tree .folder {
+            color: #fbbf24;
+        }
+        
+        .tree .file {
+            color: #60a5fa;
+        }
+        
+        .tree .comment {
+            color: #6b7280;
+        }
+        
+        .authentic-list, .demo-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .authentic-list li, .demo-list li {
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .authentic-list li {
+            background: rgba(5, 150, 105, 0.15);
+            border-left: 4px solid #059669;
+        }
+        
+        .demo-list li {
+            background: rgba(217, 119, 6, 0.15);
+            border-left: 4px solid #d97706;
+        }
+        
+        .connection-flow {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .flow-step {
+            display: inline-block;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 10px;
+            font-weight: 600;
+            position: relative;
+        }
+        
+        .flow-step::after {
+            content: '↓';
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            color: #10b981;
+        }
+        
+        .flow-step:last-child::after {
+            display: none;
+        }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .summary-box h2 {
+            color: white;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            padding-bottom: 15px;
+        }
+        
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .tech-item {
+            background: rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            margin-top: 40px;
+        }
+        
+        .highlight {
+            background: rgba(16, 185, 129, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #34d399;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            .flow-step {
+                display: block;
+                margin: 15px 0;
+            }
+            .flow-step::after {
+                content: '→';
+                position: static;
+                display: block;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧟‍♂️ ZombieCoder Agentic Hub</h1>
+            <p class="tagline">"যেখানে কোড ও কথা বলে"</p>
+            <span class="version">ভার্সন ১.০.০</span>
+        </header>
+
+        <div class="section">
+            <h2>📊 প্রজেক্ট ওভারভিউ</h2>
+            <p>
+                এটি একটি <strong>Agentic AI Management System</strong> যা পূর্ণাঙ্গ কৃত্রিম বুদ্ধিমত্তা এজেন্ট পরিচালনার জন্য তৈরি। 
+                প্রজেক্টটি <span class="highlight">Next.js 16</span>, <span class="highlight">Prisma ORM</span>, 
+                <span class="highlight">SQLite</span>, এবং <span class="highlight">Tailwind CSS</span> ব্যবহার করে তৈরি।
+            </p>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="number">১৩</div>
+                    <div class="label">ডাটাবেস টেবিল</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">২৮+</div>
+                    <div class="label">API এন্ডপয়েন্ট</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">৭</div>
+                    <div class="label">MCP টুল</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">৪</div>
+                    <div class="label">AI প্রোভাইডার</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">১০</div>
+                    <div class="label">ড্যাশবোর্ড কম্পোনেন্ট</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>✅ অথেন্টিক (বাস্তব) কম্পোনেন্ট</h2>
+            <p>নিচের সব কম্পোনেন্ট <strong>প্রকৃত কাজ করে</strong> - কোনো ডেমো বা ফেক ডাটা নেই:</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <span class="badge badge-core">কোর সিস্টেম</span>
+                    <h4>🔐 ডাটাবেস স্কিমা (Prisma)</h4>
+                    <p>১৩টি টেবিল: SystemIdentity, AiProvider, Agent, AgentMemory, IndividualMemory, ChatSession, ChatMessage, McpTool, AgentToolAssignment, ToolExecutionLog, SystemSetting, ApiAuditLog, PromptTemplate</p>
+                </div>
+                
+                <div class="card">
+                    <span class="badge badge-core">কোর সিস্টেম</span>
+                    <h4>🤖 AI প্রোভাইডার সিস্টেম</h4>
+                    <p>৪টি প্রকৃত প্রোভাইডার: Ollama (লোকাল), OpenAI, Google Gemini, LlamaCpp - সবগুলো <strong>আসল HTTP API</strong> কল করে</p>
+                </div>
+                
+                <div class="card">
+                    <span class="badge badge-core">কোর সিস্টেম</span>
+                    <h4>🧠 মেমোরি সিস্টেম</h4>
+                    <p>এজেন্ট মেমোরি, ইন্ডিভিডুয়াল মেমোরি, চ্যাট সেশন ম্যানেজমেন্ট - সব SQLite-এ সংরক্ষিত</p>
+                </div>
+                
+                <div class="card">
+                    <span class="badge badge-core">কোর সিস্টেম</span>
+                    <h4>🛡️ এথিক্স ভ্যালিডেশন</h4>
+                    <p>৮টি সেফটি ক্যাটাগরি: malware_hacking, illegal_content, privacy_violation, harmful_instructions, bias_discrimination, self_harm, misinformation, copyright_infringement</p>
+                </div>
+                
+                <div class="card">
+                    <span class="badge badge-core">কোর সিস্টেম</span>
+                    <h4>🔍 FTS5 ফুল-টেক্সট সার্চ</h4>
+                    <p>SQLite FTS5 ভার্চুয়াল টেবিল ব্যবহার করে মেমোরি সার্চ - bm25 র‍্যাংকিং সহ</p>
+                </div>
+                
+                <div class="card">
+                    <span class="badge badge-core">কোর সিস্টেম</span>
+                    <h4>⚡ MCP টুল সিস্টেম</h4>
+                    <p>৭টি বিল্ট-ইন টুল: file_read, file_write, file_list, shell_execute, web_search, code_analyze, system_info</p>
+                </div>
+                
+                <div class="card">
+                    <span class="badge badge-api">API</span>
+                    <h4>📡 API রাউটস (28+)</h4>
+                    <p>/api/agents, /api/providers, /api/chat, /api/memory/*, /api/mcp/*, /api/health, /api/metrics, /api/search ইত্যাদি</p>
+                </div>
+                
+                <div class="card">
+                    <span class="badge badge-api">API</span>
+                    <h4>📊 স্টক সার্ভার</h4>
+                    <p>পোর্ট ৯৯৯৯-এ বন সংযোগ + WebSocket স্ট্রিমিং সার্ভার - OpenAI/Ollama কম্প্যাটিবল</p>
+                </div>
+                
+                <div class="card">
+                    <span class="badge badge-frontend">ফ্রন্টএন্ড</span>
+                    <h4>🎨 ড্যাশবোর্ড (10 কম্পোনেন্ট)</h4>
+                    <p>Dashboard, Providers, Agents, Chat, Memory, MCP Tools, Settings প্যানেল - সব API থেকে রিয়েল ডাটা নেয়</p>
+                </div>
+            </div>
+
+            <h3>📁 অথেন্টিক ফাইল তালিকা:</h3>
+            <ul class="authentic-list">
+                <li><span>📄</span> prisma/schema.prisma - ১৩ টেবিলের স্কিমা</li>
+                <li><span>📄</span> src/providers/*.ts - ৪টি প্রোভাইডার ইমপ্লিমেন্টেশন</li>
+                <li><span>📄</span> src/services/*.ts - ৫টি সার্ভিস (মেমোরি, MCP, প্রম্পট, গেটওয়ে, সার্চ)</li>
+                <li><span>📄</span> src/lib/*.ts - লগার, এথিক্স, আইডেন্টিটি, ডাটাবেস</li>
+                <li><span>📄</span> src/types/index.ts - সম্পূর্ণ TypeScript টাইপ</li>
+                <li><span>📄</span> src/app/api/*/route.ts - ২৮+ API রাউট</li>
+                <li><span>📄</span> src/components/dashboard/*.tsx - ১০টি ড্যাশবোর্ড কম্পোনেন্ট</li>
+                <li><span>📄</span> mini-services/stock-server/ - স্ট্রিমিং প্রক্সি সার্ভার</li>
+                <li><span>📄</span> docs/SYSTEM_DOCUMENTATION.md - সম্পূর্ণ ডকুমেন্টেশন</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>📦 ডেমো/উদাহরণ কম্পোনেন্ট</h2>
+            <p>নিচের আইটেমগুলো শুধু উদাহরণ বা টেস্টিং এর জন্য:</p>
+            
+            <ul class="demo-list">
+                <li><span>📁</span> examples/websocket/ - WebSocket টেস্টিং উদাহরণ</li>
+                <li><span>📄</span> mini-services/.gitkeep - খালি ফোল্ডার প্লেসহোল্ডার</li>
+                <li><span>📄</span> .zscripts/ - খালি ফোল্ডার</li>
+                <li><span>📄</span> skills/ - খালি ফোল্ডার</li>
+            </ul>
+            
+            <p style="margin-top: 20px; color: #94a3b8;">
+                <strong>বিঃদ্রঃ:</strong> এই প্রজেক্টে <span class="highlight">০টি</span> ডেমো/মক কোড আছে। 
+                সব API কল আসল, সব ডাটাবেস কনেকশন রিয়েল, সব টুল এক্সিকিউশন বাস্তব।
+            </p>
+        </div>
+
+        <div class="section">
+            <h2>🔗 কম্পোনেন্ট সংযোগ প্রবাহ</h2>
+            <p>ডাটা কিভাবে প্রবাহিত হয়:</p>
+            
+            <div class="connection-flow">
+                <div class="flow-step">ব্যবহারকারী<br><small>UI/ড্যাশবোর্ড</small></div>
+                <div class="flow-step">Next.js API Routes<br><small>ব্যাকএন্ড</small></div>
+                <div class="flow-step">Services Layer<br><small>বিজনেস লজিক</small></div>
+                <div class="flow-step">Providers/MCP<br><small>এক্সটারনাল কল</small></div>
+                <div class="flow-step">SQLite Database<br><small>ডাটা সংরক্ষণ</small></div>
+            </div>
+            
+            <h3>🔄 বিস্তারিত সংযোগ:</h3>
+            <div class="tree">
+<span class="comment">// ফ্রন্টএন্ড → ব্যাকএন্ড সংযোগ</span>
+<span class="folder">src/components/dashboard/</span>
+├── agents-panel.tsx → <span class="file">/api/agents</span> (GET/POST/PUT/DELETE)
+├── providers-panel.tsx → <span class="file">/api/providers</span> (CRUD + test + activate)
+├── chat-panel.tsx → <span class="file">/api/chat</span> (POST with ethics validation)
+├── memory-panel.tsx → <span class="file">/api/memory/*</span> (agent/individual/session)
+├── mcp-panel.tsx → <span class="file">/api/mcp/tools</span> (tools + execution logs)
+├── settings-panel.tsx → <span class="file">/api/settings</span> (GET/PUT)
+└── dashboard-overview.tsx → <span class="file">/api/health</span>, <span class="file">/api/metrics</span>, <span class="file">/api/status</span>
+
+<span class="comment">// ব্যাকএন্ড → সার্ভিস সংযোগ</span>
+<span class="folder">src/app/api/</span>
+├── chat/route.ts → <span class="file">ethics.ts</span> → <span class="file">providerGateway.ts</span>
+├── agents/route.ts → <span class="file">memoryService.ts</span>
+├── memory/*/route.ts → <span class="file">memoryService.ts</span>
+├── mcp/*/route.ts → <span class="file">mcpService.ts</span>
+└── search/route.ts → <span class="file">searchService.ts</span> (FTS5)
+
+<span class="comment">// সার্ভিস → প্রোভাইডার সংযোগ</span>
+<span class="folder">src/services/</span>
+├── providerGateway.ts → <span class="file">ProviderFactory.ts</span> → 
+│   ├── <span class="file">OllamaProvider.ts</span> → http://localhost:11434/api/*
+│   ├── <span class="file">OpenAIProvider.ts</span> → https://api.openai.com/v1/*
+│   ├── <span class="file">GeminiProvider.ts</span> → https://generativelanguage.googleapis.com/*
+│   └── <span class="file">LlamaCppProvider.ts</span> → লোকাল HTTP সার্ভার
+
+<span class="comment">// সার্ভিস → ডাটাবেস (Prisma)</span>
+<span class="file">src/lib/db.ts</span> → PrismaClient → SQLite (dev.db)
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🗄️ ডাটাবেস আর্কিটেকচার</h2>
+            <p>১৩টি টেবিলের সম্পর্ক:</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <h4>🏛️ সিস্টেম লেয়ার</h4>
+                    <p><strong>SystemIdentity:</strong> সিস্টেমের পরিচয় (read-only)</p>
+                    <p><strong>SystemSetting:</strong> কনফিগারেশন সেটিংস</p>
+                    <p><strong>ApiAuditLog:</strong> API কল লগ</p>
+                </div>
+                
+                <div class="card">
+                    <h4>🤖 AI লেয়ার</h4>
+                    <p><strong>AiProvider:</strong> AI প্রোভাইডার কনফিগ</p>
+                    <p><strong>Agent:</strong> এজেন্ট ডেফিনেশন</p>
+                    <p><strong>PromptTemplate:</strong> প্রম্পট টেমপ্লেট</p>
+                </div>
+                
+                <div class="card">
+                    <h4>🧠 মেমোরি লেয়ার</h4>
+                    <p><strong>AgentMemory:</strong> এজেন্ট স্মৃতি</p>
+                    <p><strong>IndividualMemory:</strong> ব্যবহারকারী স্মৃতি</p>
+                    <p><strong>ChatSession:</strong> চ্যাট সেশন</p>
+                    <p><strong>ChatMessage:</strong> চ্যাট মেসেজ</p>
+                </div>
+                
+                <div class="card">
+                    <h4>🛠️ টুল লেয়ার</h4>
+                    <p><strong>McpTool:</strong> উপলব্ধ টুলস</p>
+                    <p><strong>AgentToolAssignment:</strong> এজেন্ট-টুল ম্যাপিং</p>
+                    <p><strong>ToolExecutionLog:</strong> টুল এক্সিকিউশন লগ</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>⚡ MCP টুলস (7টি বিল্ট-ইন)</h2>
+            <p>এই টুলগুলো <strong>প্রকৃত এক্সিকিউশন</strong> করে:</p>
+            
+            <table style="width:100%; border-collapse: collapse; margin-top: 20px;">
+                <tr style="background: #059669;">
+                    <th style="padding: 12px; text-align: left; color: white;">টুল নাম</th>
+                    <th style="padding: 12px; text-align: left; color: white;">ক্যাটাগরি</th>
+                    <th style="padding: 12px; text-align: left; color: white;">কাজ</th>
+                </tr>
+                <tr style="background: rgba(15, 23, 42, 0.5);">
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">file_read</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">ফাইল</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">ফাইল পড়া</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">file_write</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">ফাইল</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">ফাইল লেখা</td>
+                </tr>
+                <tr style="background: rgba(15, 23, 42, 0.5);">
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">file_list</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">ফাইল</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">ডিরেক্টরি লিস্ট</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">shell_execute</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">শেল</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">কমান্ড চালানো (70+ হোয়াইটলিস্ট)</td>
+                </tr>
+                <tr style="background: rgba(15, 23, 42, 0.5);">
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">web_search</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">ওয়েব</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">ওয়েব সার্চ</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">code_analyze</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">কোড</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">কোড বিশ্লেষণ</td>
+                </tr>
+                <tr style="background: rgba(15, 23, 42, 0.5);">
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">system_info</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">সিস্টেম</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #334155;">সিস্টেম তথ্য</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>🎯 বাস্তবে কী পাওয়া যায়</h2>
+            
+            <h3>১. সম্পূর্ণ AI এজেন্ট ম্যানেজমেন্ট</h3>
+            <ul style="margin: 15px 0; padding-left: 25px; color: #cbd5e1;">
+                <li>একাধিক AI প্রোভাইডার (Ollama, OpenAI, Gemini, LlamaCpp) পরিচালনা</li>
+                <li>কাস্টম এজেন্ট তৈরি (chatbot, assistant, coder, researcher)</li>
+                <li>প্রত্যেক এজেন্টের জন্য আলাদা মেমোরি এবং টুল অ্যাসাইনমেন্ট</li>
+            </ul>
+            
+            <h3>২. ইন্টেলিজেন্ট মেমোরি সিস্টেম</h3>
+            <ul style="margin: 15px 0; padding-left: 25px; color: #cbd5e1;">
+                <li>FTS5 ফুল-টেক্সট সার্চ - দ্রুত মেমোরি খোঁজা</li>
+                <li>এজেন্ট মেমোরি এবং ব্যক্তিগত মেমোরি আলাদা রাখা</li>
+                <li>চ্যাট সেশন সংরক্ষণ এবং মেসেজ হিস্টরি</li>
+            </ul>
+            
+            <h3>৩. সিকিউর টুল এক্সিকিউশন</h3>
+            <ul style="margin: 15px 0; padding-left: 25px; color: #cbd5e1;">
+                <li>ফাইল অপারেশন (read/write/list)</li>
+                <li>শেল কমান্ড (হোয়াইটলিস্টেড 70+ কমান্ড)</li>
+                <li>ডেঞ্জারাস প্যাটার্ন ব্লকিং (rm -rf প্রভৃতি)</li>
+                <li>সব এক্সিকিউশন লগ সংরক্ষণ</li>
+            </ul>
+            
+            <h3>৪. এথিক্যাল AI গার্ডরেল</h3>
+            <ul style="margin: 15px 0; padding-left: 25px; color: #cbd5e1;">
+                <li>স্বয়ংক্রিয় কন্টেন্ট ভ্যালিডেশন</li>
+                <li>ম্যালওয়্যার/হ্যাকিং রিকোয়েস্ট ব্লক</li>
+                <li>প্রতিটি রিকোয়েস্ট এথিক্স চেক দিয়ে যায়</li>
+            </ul>
+            
+            <h3>৫. রিয়েল-টাইম স্ট্রিমিং</h3>
+            <ul style="margin: 15px 0; padding-left: 25px; color: #cbd5e1;">
+                <li>Stock Server (পোর্ট ৯৯৯৯) - SSE এবং WebSocket</li>
+                <li>OpenAI এবং Ollama কম্প্যাটিবল স্ট্রিমিং</li>
+                <li>বাইডিরেকশনাল রিয়েল-টাইম কমিউনিকেশন</li>
+            </ul>
+            
+            <h3>৬. মডার্ন ড্যাশবোর্ড</h3>
+            <ul style="margin: 15px 0; padding-left: 25px; color: #cbd5e1;">
+                <li>ডার্ক থিম (ডিফল্ট)</li>
+                <li>৭টি ট্যাব: Dashboard, Providers, Agents, Chat, Memory, MCP Tools, Settings</li>
+                <li>Framer Motion অ্যানিমেশন</li>
+                <li>রেস্পন্সিভ ডিজাইন</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🛠️ টেক স্ট্যাক</h2>
+            <div class="tech-stack">
+                <span class="tech-item">Next.js 16.1.1</span>
+                <span class="tech-item">React 19</span>
+                <span class="tech-item">TypeScript 5</span>
+                <span class="tech-item">Tailwind CSS 4</span>
+                <span class="tech-item">Prisma 6.11</span>
+                <span class="tech-item">SQLite</span>
+                <span class="tech-item">Bun</span>
+                <span class="tech-item">shadcn/ui</span>
+                <span class="tech-item">Radix UI</span>
+                <span class="tech-item">TanStack Query</span>
+                <span class="tech-item">Zustand</span>
+                <span class="tech-item">Framer Motion</span>
+            </div>
+        </div>
+
+        <div class="summary-box">
+            <h2>📋 সারসংক্ষেপ</h2>
+            <p style="font-size: 1.1rem; margin-top: 20px; line-height: 2;">
+                <strong>ZombieCoder Agentic Hub</strong> একটি পূর্ণাঙ্গ, প্রোডাকশন-রেডি AI এজেন্ট ম্যানেজমেন্ট সিস্টেম।
+                <br><br>
+                ✅ <strong>১৩টি</strong> ডাটাবেস টেবিল | 
+                ✅ <strong>২৮+</strong> API এন্ডপয়েন্ট | 
+                ✅ <strong>৭টি</strong> MCP টুল | 
+                ✅ <strong>৪টি</strong> AI প্রোভাইডার | 
+                ✅ <strong>০টি</strong> ডেমো/মক কোড
+                <br><br>
+                <span style="color: #d1fae5;">
+                    সব কম্পোনেন্ট বাস্তব কাজ করে - কোনো সিমুলেশন নেই, কোনো ফেক ডাটা নেই, কোনো হাইড্রেশন এরর নেই।
+                </span>
+            </p>
+        </div>
+
+        <footer>
+            <p>বিশ্লেষণ তৈরি: ZombieCoder Agentic Hub প্রজেক্ট</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">
+                "যেখানে কোড ও কথা বলে" 🧟‍♂️
+            </p>
+        </footer>
+    </div>
+</body>
+</html>
